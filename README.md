@@ -33,9 +33,13 @@ build has not yet been tried on a real Windows 11 machine; macOS has not been bu
 
 ## Component data
 
-The repository ships only made-up example parts, marked as such. Replace them with parts from your own datasheets:
-every core and material row has to name its source (see the library's Import buttons and
-[CONTRIBUTING.md](CONTRIBUTING.md)).
+The library starts with Ferroxcube ETD cores and power ferrites (3C90, 3C94, 3F3, 3F4) and Magnetics powder toroids
+and materials, typed from their public documents. [design/data_sources.md](design/data_sources.md) names each
+document. Neither company has reviewed or endorsed the tables; check a figure before relying on it.
+
+The starting FETs, diodes, capacitors, wires and inductors are made-up examples, marked as such. Replace them with
+parts from your own datasheets. Every core and material row has to name its source (see the library's Import
+buttons and [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Layout
 

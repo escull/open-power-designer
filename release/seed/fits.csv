@@ -1,2 +1,9 @@
 material,f_min_kHz,cm,x,y,ct2,ct1,ct,source,reference
-EX-M1,0,2.5,1.4,2.6,0.00015,0.028,2.3,example (made-up values),PLACEHOLDER made up: replace with real parts
+3C90,20,3.2,1.46,2.75,0.000165,0.031,2.45,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"
+3C94,20,2.37,1.46,2.75,0.000165,0.031,2.45,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"
+3C94,200,2e-06,2.6,2.75,0.000165,0.031,2.45,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"
+3F3,100,0.25,1.63,2.45,7.9e-05,0.0105,1.26,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"
+3F3,300,0.02,1.8,2.5,7.7e-05,0.0105,1.28,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"
+3F3,500,3.6e-06,2.4,2.25,6.7e-05,0.0081,1.14,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"
+3F4,500,1.2,1.75,2.9,9.5e-05,0.011,1.15,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"
+3F4,1000,1.1e-08,2.8,2.4,3.4e-05,0.0001,0.67,public datasheet,"Ferroxcube application note Design of Planar Power Transformers, table 1 (Cm x 1000 for W/m3)"

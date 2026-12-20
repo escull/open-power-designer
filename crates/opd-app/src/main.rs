@@ -389,9 +389,9 @@ struct App {
 impl Magnetics {
     fn new(lib: Library, n_outputs: usize) -> Option<Self> {
         let usable = |c: &&mag::Core| !lib.materials_for(c).is_empty();
-        let core = lib.cores.iter().filter(usable).find(|c| c.size == "EX-44/22").or(lib.cores.iter().find(usable))?.clone();
+        let core = lib.cores.iter().filter(usable).find(|c| c.size == "ETD44/22/15").or(lib.cores.iter().find(usable))?.clone();
         let materials = lib.materials_for(&core);
-        let material = (*materials.first()?).clone();
+        let material = (*materials.iter().find(|m| m.name == "3C90").or(materials.first())?).clone();
         let wire = Wire::new(1, 0.5e-3, 1);
         let (ambient, rise_max) = (40.0, 40.0);
         let build = Build {

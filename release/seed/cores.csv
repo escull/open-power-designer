@@ -1,4 +1,8 @@
 family,size,le_mm,ae_mm2,amin_mm2,ve_mm3,lleg_mm,bcf_mm,hw_mm,lav_mm,materials,source,reference
-EX,EX-30/15,60,100,95,6000,20,20,7,60,EX-M1,example (made-up values),PLACEHOLDER made up: replace with real parts
-EX,EX-44/22,100,170,160,17000,32,30,11,85,EX-M1,example (made-up values),PLACEHOLDER made up: replace with real parts
-EX,EX-60/30,140,350,330,49000,45,40,15,120,EX-M1,example (made-up values),PLACEHOLDER made up: replace with real parts
+ETD,ETD29/16/10,72.0,76.0,71.0,5470,22.0,19.4,4.9,53,3C90;3C94;3F3,public datasheet,"Ferroxcube ETD29/16/10 data sheet, 2008-09-01 (lleg = 2 x D; hw = winding area 95 mm2 / width)"
+ETD,ETD34/17/11,78.6,97.1,91.6,7640,23.6,20.9,5.89,60,3C90;3C94;3F3,public datasheet,"Ferroxcube ETD34/17/11 data sheet, 2002-02-01 (lleg = 2 x D; hw = winding area 123 mm2 / width)"
+ETD,ETD39/20/13,92.2,125,123,11500,28.4,25.7,6.89,69,3C90;3C94;3F3,public datasheet,"Ferroxcube ETD39/20/13 data sheet, 2008-09-01 (lleg = 2 x D; hw = winding area 177 mm2 / width)"
+ETD,ETD44/22/15,103,173,172,17800,32.2,29.5,7.25,77,3C90;3C94;3F3,public datasheet,"Ferroxcube ETD44/22/15 data sheet, 2008-09-01 (lleg = 2 x D; hw = winding area 214 mm2 / width)"
+ETD,ETD49/25/16,114,211,209,24000,35.4,32.7,8.35,85,3C90;3C94;3F3,public datasheet,"Ferroxcube ETD49/25/16 data sheet, 2008-09-01 (lleg = 2 x D; hw = winding area 273 mm2 / width)"
+ETD,ETD54/28/19,127,280,270,35500,40.4,36.8,8.59,96,3C90;3C94;3F3,public datasheet,"Ferroxcube ETD54/28/19 data sheet, 2008-09-01 (lleg = 2 x D; hw = winding area 316 mm2 / width)"
+ETD,ETD59/31/22,139,368,360,51500,45.0,41.2,8.88,106,3C90;3F3,public datasheet,"Ferroxcube ETD59/31/22 data sheet, 2000-04-20 (lleg = 2 x D; hw = winding area 366 mm2 / width)"

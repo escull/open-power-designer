@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Core and material library: our own CSV tables (seed and imports, every row with its source), FET, inductor
-//! and powder tables. Design note: `design/flyback_transformer.md` §5. No vendor data is built in. SI units.
+//! and powder tables. Design note: `design/flyback_transformer.md` §5. No part data is compiled in: what ships is
+//! in `release/seed` (`design/data_sources.md`). SI units.
 
 use std::collections::HashMap;
 use std::fs;
@@ -118,6 +119,9 @@ pub struct Seed {
     pub groups: Vec<(String, Library)>,
     pub refused: Vec<String>,
     pub rows: usize,
+    /// Powder materials and toroids, each with its source label.
+    pub powder_materials: Vec<(String, powder::Material)>,
+    pub toroids: Vec<(String, Toroid)>,
 }
 
 /// The cores and materials of one seed folder as a single library (rows without an acceptable source are left out).
@@ -279,6 +283,28 @@ pub fn load_seed(dir: &Path) -> Result<Seed, String> {
             continue;
         }
         seed.group(&label(&r)).cores.push(core);
+    }
+
+    // Powder materials and toroids (optional), in the library's powder table formats plus `source` and `reference`.
+    if let Ok(rows) = read_csv(&dir.join("powder_materials.csv")) {
+        for r in &rows {
+            seed.rows += 1;
+            match (provenance_problem(r), powder_material_row(r)) {
+                (Some(why), _) => seed.refused.push(format!("powder_materials.csv {}: {why}", text(r, "Name"))),
+                (None, None) => seed.refused.push(format!("powder_materials.csv {}: a name and a permeability are needed", text(r, "Name"))),
+                (None, Some(m)) => seed.powder_materials.push((label(r), m)),
+            }
+        }
+    }
+    if let Ok(rows) = read_csv(&dir.join("powder_cores.csv")) {
+        for r in &rows {
+            seed.rows += 1;
+            match (provenance_problem(r), powder_core_row(r)) {
+                (Some(why), _) => seed.refused.push(format!("powder_cores.csv {}: {why}", text(r, "Name"))),
+                (None, None) => seed.refused.push(format!("powder_cores.csv {}: a name and OD > ID > 0 and HT are needed", text(r, "Name"))),
+                (None, Some(t)) => seed.toroids.push((label(r), t)),
+            }
+        }
     }
     Ok(seed)
 }
@@ -501,6 +527,21 @@ fn write_atomic(path: &Path, out: String) -> Result<(), String> {
 /// percent of µi = 1/(a + b·H^c) with H in oersted; core loss mW/cm³ = a·B^b·f^c with B (peak AC) in T and f in kHz.
 pub const POWDER_MATERIAL_HEADER: &str = "Name,Maker,Permeability,Rolloff a,Rolloff b,Rolloff c,Loss a,Loss b,Loss c,Bsat (T),AL tolerance (%),Tmax (C)";
 
+/// One row of a powder-material table; None without a name or permeability.
+fn powder_material_row(r: &HashMap<String, String>) -> Option<powder::Material> {
+    let m = powder::Material {
+        name: text(r, "Name").trim().to_string(),
+        maker: text(r, "Maker").trim().to_string(),
+        mu_i: num(r, "Permeability"),
+        rolloff: Rolloff::from_vendor(num(r, "Rolloff a"), num(r, "Rolloff b"), num(r, "Rolloff c")),
+        loss: PowderLoss::from_vendor(num(r, "Loss a"), num(r, "Loss b"), num(r, "Loss c")),
+        bsat: num(r, "Bsat (T)"),
+        tol: num(r, "AL tolerance (%)") / 100.0,
+        t_max: num(r, "Tmax (C)"),
+    };
+    (!m.name.is_empty() && m.mu_i > 0.0).then_some(m)
+}
+
 /// Import a powder-material table ([`POWDER_MATERIAL_HEADER`], any column order). Rows without a name or
 /// permeability are skipped.
 pub fn load_powder_materials(path: &Path) -> Result<Vec<powder::Material>, String> {
@@ -508,20 +549,7 @@ pub fn load_powder_materials(path: &Path) -> Result<Vec<powder::Material>, Strin
     if rows.first().is_some_and(|r| !r.contains_key("Permeability")) {
         return Err(format!("{}: no \"Permeability\" column (expected {POWDER_MATERIAL_HEADER})", path.display()));
     }
-    Ok(rows
-        .iter()
-        .map(|r| powder::Material {
-            name: text(r, "Name").trim().to_string(),
-            maker: text(r, "Maker").trim().to_string(),
-            mu_i: num(r, "Permeability"),
-            rolloff: Rolloff::from_vendor(num(r, "Rolloff a"), num(r, "Rolloff b"), num(r, "Rolloff c")),
-            loss: PowderLoss::from_vendor(num(r, "Loss a"), num(r, "Loss b"), num(r, "Loss c")),
-            bsat: num(r, "Bsat (T)"),
-            tol: num(r, "AL tolerance (%)") / 100.0,
-            t_max: num(r, "Tmax (C)"),
-        })
-        .filter(|m| !m.name.is_empty() && m.mu_i > 0.0)
-        .collect())
+    Ok(rows.iter().filter_map(powder_material_row).collect())
 }
 
 /// Write a powder-material table that [`load_powder_materials`] reads (all digits kept).
@@ -543,28 +571,30 @@ pub fn save_powder_materials(path: &Path, mats: &[powder::Material]) -> Result<(
 /// same maker; blank le / Ae / Ve = from the dimensions).
 pub const POWDER_CORE_HEADER: &str = "Name,Maker,OD (mm),ID (mm),HT (mm),le (mm),Ae (mm2),Ve (mm3),Materials";
 
+/// One row of a toroid table; None without a name or dimensions.
+fn powder_core_row(r: &HashMap<String, String>) -> Option<Toroid> {
+    let (od, id, ht) = (num(r, "OD (mm)"), num(r, "ID (mm)"), num(r, "HT (mm)"));
+    if !(od > id && id > 0.0 && ht > 0.0) {
+        return None;
+    }
+    let mut t = Toroid::from_dimensions(text(r, "Name").trim(), text(r, "Maker").trim(), od * 1e-3, id * 1e-3, ht * 1e-3);
+    let (le, ae, ve) = (num(r, "le (mm)") * 1e-3, num(r, "Ae (mm2)") * 1e-6, num(r, "Ve (mm3)") * 1e-9);
+    if le > 0.0 && ae > 0.0 {
+        t.le = le;
+        t.ae = ae;
+        t.ve = if ve > 0.0 { ve } else { le * ae };
+    }
+    t.materials = text(r, "Materials").split(';').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+    (!t.name.is_empty()).then_some(t)
+}
+
 /// Import a toroid table ([`POWDER_CORE_HEADER`], any column order). Rows without a name or dimensions are skipped.
 pub fn load_powder_cores(path: &Path) -> Result<Vec<Toroid>, String> {
     let rows = read_csv(path)?;
     if rows.first().is_some_and(|r| !r.contains_key("OD (mm)")) {
         return Err(format!("{}: no \"OD (mm)\" column (expected {POWDER_CORE_HEADER})", path.display()));
     }
-    Ok(rows
-        .iter()
-        .filter(|r| num(r, "OD (mm)") > num(r, "ID (mm)") && num(r, "ID (mm)") > 0.0 && num(r, "HT (mm)") > 0.0)
-        .map(|r| {
-            let mut t = Toroid::from_dimensions(text(r, "Name").trim(), text(r, "Maker").trim(), num(r, "OD (mm)") * 1e-3, num(r, "ID (mm)") * 1e-3, num(r, "HT (mm)") * 1e-3);
-            let (le, ae, ve) = (num(r, "le (mm)") * 1e-3, num(r, "Ae (mm2)") * 1e-6, num(r, "Ve (mm3)") * 1e-9);
-            if le > 0.0 && ae > 0.0 {
-                t.le = le;
-                t.ae = ae;
-                t.ve = if ve > 0.0 { ve } else { le * ae };
-            }
-            t.materials = text(r, "Materials").split(';').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
-            t
-        })
-        .filter(|t| !t.name.is_empty())
-        .collect())
+    Ok(rows.iter().filter_map(powder_core_row).collect())
 }
 
 /// Write a toroid table that [`load_powder_cores`] reads.
@@ -758,5 +788,55 @@ mod seed_tests {
         assert_eq!(l, legacy.cores.len() + legacy.materials.len());
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&out);
+    }
+
+    /// The tables that ship in `release/seed`, against figures the makers print elsewhere than in the fit tables.
+    #[test]
+    fn shipped_seed_matches_the_published_figures() {
+        let seed = load_seed(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../release/seed")).unwrap();
+        assert!(seed.refused.is_empty(), "{:?}", seed.refused);
+        let lib = seed.library();
+        assert_eq!((lib.cores.len(), lib.materials.len(), seed.toroids.len(), seed.powder_materials.len()), (7, 4, 14, 19));
+
+        // Ferroxcube ETD29 data sheet: largest core loss of a set at 100 kHz, 100 mT, 100 °C. The application-note
+        // fit is within a few per cent of the limit or below it.
+        let etd29 = lib.cores.iter().find(|c| c.size == "ETD29/16/10").unwrap();
+        for (name, limit_w) in [("3C90", 0.69), ("3C94", 0.5), ("3F3", 0.65)] {
+            let p = lib.material(name).unwrap().fit_for(100e3).unwrap().pv(100e3, 0.1, 100.0) * etd29.ve;
+            assert!(p > 0.5 * limit_w && p < 1.1 * limit_w, "{name}: {p} W against {limit_w} W");
+        }
+        // The fit parameters give a temperature factor of 1 at 100 °C.
+        for m in &lib.materials {
+            for (_, fit) in &m.fits {
+                assert!((fit.temp_factor(100.0) - 1.0).abs() < 1e-9, "{}", m.name);
+            }
+        }
+
+        // Magnetics catalog, material table: field for 80 % and 50 % of µi (A·turn/cm) and core loss of 60µ at 100 mT.
+        for (name, h80, h50, loss50, loss100) in [
+            ("Kool Mu 60µ", 34.0, 76.0, 214.0, 550.0),
+            ("XFlux 60µ", 76.0, 131.0, 590.0, 1350.0),
+            ("Kool Mu MAX 60µ", 52.0, 103.0, 205.0, 550.0),
+            ("High Flux 60µ", 69.0, 131.0, 333.0, 900.0),
+            ("MPP 60µ", 48.0, 84.0, 174.0, 450.0),
+        ] {
+            let m = &seed.powder_materials.iter().find(|(_, m)| m.name == name).unwrap().1;
+            assert!((m.rolloff.fraction(h80 * 100.0) - 0.8).abs() < 0.03, "{name} 80 %: {}", m.rolloff.fraction(h80 * 100.0));
+            assert!((m.rolloff.fraction(h50 * 100.0) - 0.5).abs() < 0.03, "{name} 50 %: {}", m.rolloff.fraction(h50 * 100.0));
+            // mW/cm³ is kW/m³.
+            for (f, printed) in [(50e3, loss50), (100e3, loss100)] {
+                let p = m.loss.pv(0.1, f) * 1e-3;
+                assert!((p / printed - 1.0).abs() < 0.12, "{name} at {f} Hz: {p} against {printed}");
+            }
+        }
+        // Each toroid: AL from its le and Ae agrees with the printed geometry, and it names only known materials.
+        for (_, t) in &seed.toroids {
+            assert!((t.ve / (t.le * t.ae) - 1.0).abs() < 0.02, "{}", t.name);
+            assert!(!t.materials.is_empty() && t.materials.iter().all(|n| seed.powder_materials.iter().any(|(_, m)| m.name == *n)), "{}", t.name);
+        }
+        // Core 77351 (24.4 mm) in 60µ: the catalog prints AL 51 nH.
+        let (_, t) = seed.toroids.iter().find(|(_, t)| t.name.contains("size 351")).unwrap();
+        let (_, m) = seed.powder_materials.iter().find(|(_, m)| m.name == "Kool Mu 60µ").unwrap();
+        assert!((t.al(m) * 1e9 / 51.0 - 1.0).abs() < 0.08, "{}", t.al(m) * 1e9);
     }
 }

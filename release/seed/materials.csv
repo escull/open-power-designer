@@ -1,2 +1,5 @@
 name,mu_i,bsat25_mT,bsat100_mT,f_max_kHz,source,reference
-EX-M1,2000,450,350,300,example (made-up values),PLACEHOLDER made up: replace with real parts
+3C90,2300,470,380,200,public datasheet,"Ferroxcube 3C90 material specification, 2008-09-01"
+3C94,2300,470,380,400,public datasheet,"Ferroxcube 3C94 material specification, 2008-09-01"
+3F3,2000,440,370,1000,public datasheet,"Ferroxcube 3F3 material specification, 2008-09-01"
+3F4,900,410,350,3000,public datasheet,"Ferroxcube 3F4 material specification, 2008-09-01"

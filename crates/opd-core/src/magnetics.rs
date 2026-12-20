@@ -431,7 +431,7 @@ pub const DEFAULT_MIN_GAP: f64 = 0.05e-3;
 
 /// Bulge allowance on the build height.
 pub(crate) const BULGE: f64 = 1.07;
-/// Rth = 30.5e-3 · Ve^−0.54 (K/W, Ve in m³), fully wound.
+/// Rth = 30.5e-3 · Ve^−0.54 (K/W, Ve in m³), fully wound: 53·Ve^−0.54 with Ve in cm³ (`design/data_sources.md`).
 pub fn thermal_resistance(ve: f64) -> f64 {
     30.5e-3 * ve.powf(-0.54)
 }

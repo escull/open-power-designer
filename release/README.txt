@@ -83,8 +83,9 @@ inductors. Pick a table, select a row, edit it, "Save" (the row becomes yours); 
            source (own, public datasheet, licensed, ...) and a reference; rows without them are refused. The hover
            text on each Import button lists the columns.
   Export   writes the same formats, so you can keep your parts lists under version control or share them.
-A clean install holds only generic example rows, marked "example (made-up values)". They are placeholders: do not
-trust a made-up row for a real design. Replace them with your own parts or import your own lists first.
+A clean install holds Ferroxcube ETD cores and ferrites and Magnetics powder toroids and materials, typed from
+their public documents (check them against the current ones). Every other part is a generic row marked "example
+(made-up values)": a placeholder. Do not trust a made-up row for a real design.
 
 Projects
 --------

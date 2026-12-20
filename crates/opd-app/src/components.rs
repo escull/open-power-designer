@@ -34,7 +34,7 @@ pub fn open(data: Option<&Path>) -> Result<(Shared, String), String> {
     Ok((Rc::new(RefCell::new(db)), summary))
 }
 
-/// First start: the shipped seed (our own core and material tables), anything
+/// First start: the shipped seed (core and material tables with their sources), anything
 /// `--data` / `--fets` points at, then the examples. Returns what was imported, for the note.
 fn fill(db: &mut Db, data: Option<&Path>) -> String {
     let mut done = Vec::new();
@@ -48,6 +48,14 @@ fn fill(db: &mut Db, data: Option<&Path>) -> String {
                     }
                 }
                 done.push(format!("{n} seed cores / materials"));
+                let mut powder = 0;
+                for (source, m) in &seed.powder_materials {
+                    powder += db.put_powder_material(m, source).is_ok() as usize;
+                }
+                for (source, t) in &seed.toroids {
+                    powder += db.put_powder_core(t, source).is_ok() as usize;
+                }
+                done.push(format!("{powder} powder materials / toroids"));
                 if !seed.refused.is_empty() {
                     done.push(format!("{} seed rows refused (no acceptable source): {}", seed.refused.len(), seed.refused.join("; ")));
                 }
