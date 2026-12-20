@@ -1,0 +1,4 @@
+family,size,le_mm,ae_mm2,amin_mm2,ve_mm3,lleg_mm,bcf_mm,hw_mm,lav_mm,materials,source,reference
+EX,EX-30/15,60,100,95,6000,20,20,7,60,EX-M1,example (made-up values),PLACEHOLDER made up: replace with real parts
+EX,EX-44/22,100,170,160,17000,32,30,11,85,EX-M1,example (made-up values),PLACEHOLDER made up: replace with real parts
+EX,EX-60/30,140,350,330,49000,45,40,15,120,EX-M1,example (made-up values),PLACEHOLDER made up: replace with real parts

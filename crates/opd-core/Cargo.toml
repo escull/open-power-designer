@@ -1,0 +1,13 @@
+[package]
+name = "opd-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Open Power Designer: calculation models (no GUI, no vendor data)"
+
+[dependencies]
+# Only with the `serde` feature (project files in the app); the models themselves need no crates.
+serde = { version = "1.0.229", features = ["derive"], optional = true }
+
+[features]
+serde = ["dep:serde"]

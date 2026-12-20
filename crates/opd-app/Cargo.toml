@@ -1,0 +1,19 @@
+[package]
+name = "opd-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Open Power Designer: desktop GUI (egui)"
+
+[dependencies]
+# OpenGL (glow) renderer: wgpu's default DirectX 12 / Vulkan start-up hung on the owner's machine
+# (window only appeared with WGPU_BACKEND=gl).
+eframe = { version = "0.37.0", features = ["glow"] }
+egui_plot = "0.38.0"  # waveform plots; uses the same egui 0.37 as eframe
+opd-core = { path = "../opd-core", features = ["serde"] }
+opd-db = { path = "../opd-db" }
+# Native Open / Save dialogs (owner's OK 2026-10-24).
+rfd = "0.17.2"
+# Project files (save / open): JSON, owner's OK 2026-10-22.
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }

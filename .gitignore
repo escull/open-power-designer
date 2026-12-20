@@ -1,0 +1,11 @@
+target/
+dist/
+# Projects, the component library and LTspice results saved inside the repository by mistake.
+*.opd
+*.opd.json
+*.sqlite
+*.raw
+*.net
+__pycache__/
+*.pyc
+.vscode/

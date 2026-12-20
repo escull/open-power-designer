@@ -1,0 +1,27 @@
+[workspace]
+members = ["crates/opd-core", "crates/opd-app", "crates/opd-db"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+# egui / wgpu are very slow unoptimised (the window took minutes to appear on this machine):
+# optimise the dependencies even in debug builds, keep our own crates fast to compile.
+[profile.dev.package."*"]
+opt-level = 2
+
+# Our own crates optimised too (owner's review 2026-10-24: editing Vin re-solved the fed-back losses at about
+# 190 ms per frame unoptimised). Costs a little compile time.
+[profile.dev.package.opd-core]
+opt-level = 2
+[profile.dev.package.opd-app]
+opt-level = 2
+[profile.dev.package.opd-db]
+opt-level = 2
+
+# The portable zip (tools/make_beta_zip.sh): small, no symbols.
+[profile.release]
+strip = true
+lto = "thin"

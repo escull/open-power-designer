@@ -1,0 +1,12 @@
+[package]
+name = "opd-db"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Open Power Designer: component library in SQLite (cores, materials, wires, FETs, diodes, capacitors)"
+
+[dependencies]
+opd-core = { path = "../opd-core" }
+# SQLite with its C source compiled in (owner's choice 2026-10-24: a database file people cannot break by hand
+# editing, unlike CSV). Needs the MSVC C compiler on Windows (Visual Studio Build Tools).
+rusqlite = { version = "0.41.0", features = ["bundled"] }

@@ -1,0 +1,4 @@
+# Cross-building the Windows 11 portable zip from Linux (tools/make_beta_zip.sh): needs `sudo apt install
+# gcc-mingw-w64-x86-64` and `rustup target add x86_64-pc-windows-gnu`.
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
