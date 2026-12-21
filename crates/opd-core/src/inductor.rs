@@ -73,6 +73,12 @@ pub fn suggest(spec: &ni::Spec, l: f64, build: &Build) -> Suggestion {
     let (i_pk, worst) = corners(spec, l);
     let n_flux = primary_turns(l, i_pk, build.bpk_max, build.core.amin);
     let mut n = n_flux;
+    // A low current needs few turns for the flux, but too few cannot give L even without a gap: add turns until it can
+    // (the example buck on an ETD44 got 2 turns, 19.4 µH at most, for more than that).
+    while inductance(&build.core, build.material.mu_i, n, 0.0) < l && n < 100_000 {
+        n += 1;
+    }
+    let n_flux = n;
     let mut gap = gap_for(&build.core, build.material.mu_i, n, l);
     while gap.is_some_and(|g| g < build.min_gap) && n < 2 * n_flux {
         n += 1;
@@ -212,6 +218,27 @@ mod tests {
             core, material, ambient: 40.0, rise_max: 40.0, creepage: 0.0, insulation: 0.1e-3, bpk_max: 0.3, gap: 0.0,
             min_gap: 0.05e-3, primary: Wire::new(1, 0.5e-3, 1), secondaries: vec![], split: false,
         }
+    }
+
+    /// A big core and a small current: the flux allows only 2 turns, which give less than L even without a gap, so the
+    /// suggestion adds turns until L is reachable (the example buck on an ETD44 showed "not reachable").
+    #[test]
+    fn few_flux_turns_are_not_enough_for_l() {
+        let spec = ni::Spec { topology: Topology::Buck, vin_min: 18.0, vin_max: 36.0, vout: 12.0, iout: 2.5, fsw: 200e3, vf: 0.5, ripple: 0.3, extra: None };
+        let l = ni::suggest_l(&spec);
+        let mut b = build();
+        (b.core.le, b.core.ae, b.core.amin, b.core.ve, b.core.lleg, b.core.hw) = (103e-3, 173e-6, 172e-6, 17.8e-6, 22e-3, 9e-3);
+        b.material.mu_i = 2300.0;
+        let (i_pk, _) = corners(&spec, l);
+        // The limit that lets 2 turns carry the flux.
+        b.bpk_max = l * i_pk / (1.5 * b.core.amin);
+        assert_eq!(primary_turns(l, i_pk, b.bpk_max, b.core.amin), 2);
+        assert!(inductance(&b.core, b.material.mu_i, 2, 0.0) < l, "2 turns must fall short of {l}");
+        let g = suggest(&spec, l, &b);
+        assert!(g.n > 2 && g.gap.is_some(), "{g:?}");
+        b.primary = Wire::new(g.n, g.d, 1);
+        b.gap = g.gap.unwrap();
+        assert!(!check(&spec, l, &b).iter().any(|p| matches!(p, Problem::LpNotReachable { .. })));
     }
 
     #[test]

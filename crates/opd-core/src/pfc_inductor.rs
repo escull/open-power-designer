@@ -89,6 +89,12 @@ pub fn suggest(spec: &Spec, l: f64, build: &Build) -> Suggestion {
     let (i_pk, worst) = corners(spec, l);
     let n_flux = primary_turns(l, i_pk, build.bpk_max, build.core.amin);
     let mut n = n_flux;
+    // A low current needs few turns for the flux, but too few cannot give L even without a gap: add turns until it can
+    // (the example buck on an ETD44 got 2 turns, 19.4 µH at most, for more than that).
+    while inductance(&build.core, build.material.mu_i, n, 0.0) < l && n < 100_000 {
+        n += 1;
+    }
+    let n_flux = n;
     let mut gap = gap_for(&build.core, build.material.mu_i, n, l);
     while gap.is_some_and(|g| g < build.min_gap) && n < 2 * n_flux {
         n += 1;
