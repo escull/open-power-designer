@@ -30,7 +30,7 @@ pub fn problem_text(p: &Problem) -> String {
     let at = |vin: &f64, load: &f64| format!("Vin {vin} V, {:.0} % load", load * 100.0);
     match p {
         Problem::NoCrossover { vin, load } => format!("No crossover found at {} (loop gain below 1 everywhere)", at(vin, load)),
-        Problem::PhaseMargin { vin, load, pm } => format!("Phase margin {pm:.0}° at {} (at least {PM_MIN:.0}°)", at(vin, load)),
+        Problem::PhaseMargin { vin, load, pm } => format!("Phase margin {}° at {} (at least {PM_MIN:.0}°)", opd_core::ni_control::pm_text(*pm), at(vin, load)),
         Problem::GainMargin { vin, load, gm } => format!("Gain margin {gm:.1} dB at {} (at least {GM_MIN:.0} dB)", at(vin, load)),
         Problem::Subharmonic { vin, load } => format!("Subharmonic oscillation at {}: more slope compensation (m_c·(1 − D) must exceed 0.5)", at(vin, load)),
         Problem::CurrentLimit { vin, v_cs, limit } => format!("Current-sense peak {v_cs:.3} V reaches the {limit:.3} V limit at Vin {vin} V, full load: smaller R_s"),

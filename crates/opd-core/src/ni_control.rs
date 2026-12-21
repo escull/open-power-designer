@@ -555,6 +555,10 @@ fn feed_forward(c: &Build, fz: f64, fp: f64) -> (f64, f64) {
     let k = (fp / fz).max(1.0 + 1e-6);
     // k = (R_t + R_ff)/(R_ff + R_p) → R_ff = (R_t − k·R_p)/(k − 1), at least 0.
     let r_ff = ((rt - k * rp) / (k - 1.0)).max(0.0);
+    // No divider (a 0 Ω top resistor, an output of a millivolt): nothing to put the branch across.
+    if !(rt + r_ff > 0.0) || !fz.is_finite() || fz <= 0.0 {
+        return (0.0, 0.0);
+    }
     let c_ff = 1.0 / (2.0 * PI * fz * (rt + r_ff));
     (r_ff, c_ff)
 }
@@ -668,6 +672,16 @@ pub fn network_below(plant: &Plant, ctl: &Build, rhpz: Option<f64>, fc_max: Opti
     }
 }
 
+/// A phase margin for a message: whole degrees, one decimal when it rounds to the limit while below it
+/// (44.97° read "45° (at least 45°)").
+pub fn pm_text(pm: f64) -> String {
+    if pm < PM_MIN && pm.round() >= PM_MIN {
+        format!("{pm:.1}")
+    } else {
+        format!("{pm:.0}")
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Problem {
     NoCrossover { vin: f64, load: f64 },
@@ -754,6 +768,14 @@ pub fn loop_problems(plant: &Plant, m: &Margins, vin: f64, load: f64) -> Vec<Pro
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn pm_text_shows_a_decimal_only_next_to_the_limit() {
+        assert_eq!(pm_text(44.97), "45.0");
+        assert_eq!(pm_text(44.2), "44");
+        assert_eq!(pm_text(45.0), "45");
+        assert_eq!(pm_text(60.4), "60");
+    }
+
     use super::*;
     use crate::ni_capacitors;
     use crate::nonisolated::suggest_l;

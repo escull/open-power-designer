@@ -54,6 +54,13 @@ Designed on the ideal stage as built (tab 3's ratios and Lm; C8):
    the phase margin fell to 38-40°. Designed at Vin max, it is 19 kHz there (50-52°) and about 10.5 kHz at Vin min
    (56-58°).
 
+Margin reserve (2026-12-21): the suggestion is made on the ideal stage and the checks use the stage with its losses fed
+back, which has about 1.5° less phase margin at Vin min, 10 % load (active clamp, voltage mode, ETD29: 46.5° ideal,
+44.97° fed back, against the 45° limit, which the tab printed as "45° (at least 45°)"). `suggest` therefore lowers the
+crossover target in steps of 0.93 (at most 10) until every corner keeps `PM_RESERVE` = 3° above the limit on the ideal
+stage, without adding problems, and keeps the best candidate if none gets there. Messages show one decimal when the margin
+rounds to the limit (`ni_control::pm_text`).
+
 ## 3. Checks (Vin min and max, full and 10 % load, with the fed-back losses)
 
 The buck family's (C1-C13): setpoint; current limit at full load (with the forward's sense peak); minimum on- and

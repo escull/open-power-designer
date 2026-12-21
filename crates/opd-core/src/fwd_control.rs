@@ -188,6 +188,9 @@ pub fn analyse(spec: &Spec, l: f64, ctl: &Build, caps: &[CapPart], r_s: f64, cl:
     (pl, pts, m)
 }
 
+/// Phase margin kept above [`PM_MIN`] on the ideal stage, for what the fed-back losses take (degrees).
+pub const PM_RESERVE: f64 = 3.0;
+
 /// Suggested parts at Vin min, full load (ideal stage, C8):
 /// - current mode: slope for Q = 1 at the sampling pole, m_c = (0.5 + 1/π)/D' (none in DCM); the magnetising current
 ///   supplies its ramp first, the slope ramp the rest (G4); R_s for a sense peak of 80 % of the limit (E24, down);
@@ -285,6 +288,36 @@ pub fn suggest(spec: &Spec, l: f64, ctl: &Build, caps: &[CapPart], r_s: f64, cl:
             }
             g = best.or(safe_full).unwrap_or(least_bad.1);
         }
+    }
+    // The suggestion is made on the ideal stage and judged on the stage with its losses fed back, which has a little
+    // less margin (1.5° at Vin min, 10 % load on the review's active clamp: 44.97° against the 45° limit). Keep
+    // [`PM_RESERVE`] degrees at every corner when a lower crossover gets there without new problems.
+    let ideal_pm = |g: &Suggestion| {
+        let mut t = c.clone();
+        g.apply(&mut t);
+        let margin = [spec.vin_min, spec.vin_max]
+            .iter()
+            .flat_map(|&v| nctl::CHECK_LOADS.iter().map(move |&load| (v, load)))
+            .filter_map(|(v, load)| analyse(spec, l, &t, caps, r_s, cl, v, load, nctl::CHECK_POINTS).2.pm)
+            .fold(f64::INFINITY, f64::min);
+        (margin - PM_MIN, check(spec, l, &t, caps, r_s, cl).len())
+    };
+    let (margin, problems) = ideal_pm(&g);
+    if margin < PM_RESERVE {
+        let mut best = (margin, g.clone());
+        let mut fc = g.fc;
+        for _ in 0..10 {
+            fc *= 0.93;
+            let cand = nctl::network_below(&pl, &c, None, Some(fc), None);
+            let (m, n) = ideal_pm(&cand);
+            if n <= problems && m > best.0 {
+                best = (m, cand);
+                if m >= PM_RESERVE {
+                    break;
+                }
+            }
+        }
+        g = best.1;
     }
     // The plant's input is the output side's (Vin/n − Vf): report the converter's.
     g.vin = vin;

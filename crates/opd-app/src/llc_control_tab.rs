@@ -32,7 +32,7 @@ pub fn problem_text(p: &Problem) -> String {
         Problem::WrongSide { vin, load } => format!("At Vin {vin} V, {:.0} % load the point is below the gain peak: a higher frequency raises the output, the feedback turns positive: more peak gain on tab 2 (a lower Q or a smaller Lm/Lr)", load * 100.0),
         Problem::TankUnstable { vin, load, decay } => format!("At Vin {vin} V, {:.0} % load the tank's own mode does not decay (magnitude {decay:.3} per half period)", load * 100.0),
         Problem::NoCrossover { vin, load } => format!("No crossover at Vin {vin} V, {:.0} % load", load * 100.0),
-        Problem::PhaseMargin { vin, load, pm } => format!("Phase margin {pm:.0}° at Vin {vin} V, {:.0} % load (at least {PM_MIN:.0}°)", load * 100.0),
+        Problem::PhaseMargin { vin, load, pm } => format!("Phase margin {}° at Vin {vin} V, {:.0} % load (at least {PM_MIN:.0}°)", opd_core::ni_control::pm_text(*pm), load * 100.0),
         Problem::GainMargin { vin, load, gm } => format!("Gain margin {gm:.1} dB at Vin {vin} V, {:.0} % load (at least {GM_MIN:.0} dB)", load * 100.0),
     }
 }

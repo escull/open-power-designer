@@ -75,8 +75,12 @@ pub fn suggest(spec: &ni::Spec, l: f64, build: &Build) -> Suggestion {
     let mut n = n_flux;
     // A low current needs few turns for the flux, but too few cannot give L even without a gap: add turns until it can
     // (the example buck on an ETD44 got 2 turns, 19.4 µH at most, for more than that).
-    while inductance(&build.core, build.material.mu_i, n, 0.0) < l && n < 100_000 {
+    // Up to 2000 turns (the app's limit); beyond that L stays unreachable, as the check will say.
+    while inductance(&build.core, build.material.mu_i, n, 0.0) < l && n < 2000 {
         n += 1;
+    }
+    if inductance(&build.core, build.material.mu_i, n, 0.0) < l {
+        n = n_flux;
     }
     let n_flux = n;
     let mut gap = gap_for(&build.core, build.material.mu_i, n, l);
