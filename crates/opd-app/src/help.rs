@@ -145,7 +145,7 @@ pub fn field(label: &str) -> Option<&'static str> {
         "Allowed rise" => "Largest temperature rise above ambient you accept for the transformer (K); also sets its thermal loss budget (rise / Rth).",
         "Creepage margins (total)" => "Breadth lost to creepage margin tape at both ends of the coil former together (mm); 0 with triple-insulated wire.",
         "Insulation per winding" => "Insulation tape thickness after each winding section (mm).",
-        "Insulation" => "Wire insulation: enamelled (outer diameter from an empirical fit), TIW (triple-insulated: reinforced insulation on its own, so no margin tape), FIW (fully insulated) or litz (Strands = strands twisted into one bundle per turn; strand diameter = Ø bare). A library wire sets the bare diameter and strands too (and stops the wires following the suggestion).",
+        "Insulation" => "Wire insulation: enamelled (outer diameter: IEC 60317 grade 2 maximum), TIW (triple-insulated: reinforced insulation on its own, so no margin tape), FIW (fully insulated) or litz (Strands = strands twisted into one bundle per turn; strand diameter = Ø bare). A library wire sets the bare diameter and strands too (and stops the wires following the suggestion).",
         "Coat" => "Outer minus bare diameter of a TIW / FIW wire, or the serving over a litz bundle (datasheet). Starting values are GUESSES (TIW 0.2 mm, FIW 0.06 mm); the layers, build height and leakage use the outer diameter. AC resistance still assumes enamel spacing.",
         "Strands" => "Parallel strands per turn: laid side by side in the layer, or twisted into one bundle for litz.",
         "Minimum gap" => "Smallest gap you accept: the suggestion adds primary turns until the gap reaches it (about 0.05 mm, GUESS).",

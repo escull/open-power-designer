@@ -2,10 +2,10 @@
 //! Flyback transformer (slice S1, tab 3): turns, airgap, wires, core and copper losses, temperature, and
 //! the as-built feedback to the power stage. Design note: `design/flyback_transformer.md`.
 //!
-//! Material and winding models: empirical fits (their sources are still to be documented, see
-//! `KNOWN_LIMITS.md`), with exact π and µ0, the same layer-factor table for every winding and losses at the
-//! actual temperature. The transformer is sized for the power stage's Lp and currents. SI units throughout;
-//! the fits are evaluated in their own units (mm, kHz) inside the functions that use them.
+//! Material and winding models: Steinmetz-type loss fits, grade 2 wire diameters from IEC 60317-0-1, Dowell's
+//! AC resistance and losses at the actual temperature (sources: `design/data_sources.md`). The transformer is
+//! sized for the power stage's Lp and currents. SI units throughout; the loss fits are evaluated in their own
+//! units (kHz, mT) inside the functions that use them.
 
 use std::f64::consts::PI;
 
@@ -159,25 +159,34 @@ pub fn secondary_turns(n1: u32, turns_ratios: &[f64]) -> Vec<u32> {
     turns_ratios.iter().map(|n| (n1 as f64 / n).round().max(1.0) as u32).collect()
 }
 
-/// Insulated round wire outer diameter (m) for bare diameter `d` (m): 1.14·d^0.921 in mm (empirical fit).
+/// Grade 2 enamelled round copper wire, IEC 60317-0-1: (nominal bare diameter, largest overall diameter), mm.
+const IEC_GRADE_2: [(f64, f64); 64] = [
+    (0.036, 0.049), (0.038, 0.051), (0.040, 0.054), (0.043, 0.058), (0.045, 0.061), (0.048, 0.064), (0.050, 0.066), (0.053, 0.070),
+    (0.056, 0.074), (0.060, 0.079), (0.063, 0.083), (0.067, 0.088), (0.071, 0.091), (0.075, 0.095), (0.080, 0.101), (0.085, 0.107),
+    (0.090, 0.113), (0.095, 0.119), (0.100, 0.125), (0.106, 0.132), (0.112, 0.139), (0.118, 0.145), (0.125, 0.154), (0.132, 0.162),
+    (0.140, 0.171), (0.150, 0.182), (0.160, 0.194), (0.170, 0.205), (0.180, 0.217), (0.190, 0.228), (0.200, 0.239), (0.212, 0.254),
+    (0.224, 0.266), (0.236, 0.283), (0.250, 0.297), (0.265, 0.314), (0.280, 0.329), (0.300, 0.352), (0.315, 0.367), (0.335, 0.391),
+    (0.355, 0.411), (0.375, 0.434), (0.400, 0.459), (0.425, 0.488), (0.450, 0.513), (0.475, 0.541), (0.500, 0.566), (0.530, 0.600),
+    (0.560, 0.630), (0.600, 0.674), (0.630, 0.704), (0.670, 0.749), (0.710, 0.789), (0.750, 0.834), (0.800, 0.884), (0.850, 0.939),
+    (0.900, 0.989), (0.950, 1.044), (1.000, 1.094), (1.060, 1.157), (1.120, 1.217), (1.180, 1.279), (1.250, 1.349), (1.320, 1.422),
+];
+
+/// Insulated round wire outer diameter (m) for bare diameter `d` (m): the grade 2 maximum of IEC 60317-0-1,
+/// linear between the listed sizes. Outside them the build (outer less bare) of the nearest size is kept
+/// (`design/data_sources.md`).
 pub fn wire_outer(d: f64) -> f64 {
-    1.14 * (d * 1e3).powf(0.921) * 1e-3
-}
-
-/// Layer factor of the wire suggestion and the multi-layer FR term (empirical table).
-fn layer_factor(layers: u32) -> f64 {
-    match layers {
-        0 | 1 => 1.1,
-        2 => 1.03,
-        3 | 4 => 1.01,
-        _ => 1.0,
-    }
-}
-
-/// Optimum bare diameter (m): (17.1·Lleg / (N·s·f))^0.333 · layer factor, in mm and kHz.
-pub fn wire_opt(turns: u32, strands: u32, f: f64, lleg: f64, layers: u32) -> f64 {
-    let x = 17.1 * lleg * 1e3 / (turns as f64 * strands as f64 * f * 1e-3);
-    x.powf(0.333) * layer_factor(layers) * 1e-3
+    let mm = d * 1e3;
+    let i = IEC_GRADE_2.partition_point(|&(nominal, _)| nominal < mm);
+    let outer = if i == 0 {
+        mm + IEC_GRADE_2[0].1 - IEC_GRADE_2[0].0
+    } else if i == IEC_GRADE_2.len() {
+        let (nominal, outer) = IEC_GRADE_2[i - 1];
+        mm + outer - nominal
+    } else {
+        let ((d0, o0), (d1, o1)) = (IEC_GRADE_2[i - 1], IEC_GRADE_2[i]);
+        o0 + (o1 - o0) * (mm - d0) / (d1 - d0)
+    };
+    outer * 1e-3
 }
 
 /// Layers needed for `turns` of `strands` × `d` side by side over the breadth; `None` if not one fits.
@@ -196,21 +205,41 @@ pub fn rho_copper(t_c: f64) -> f64 {
     1.724e-8 * (1.0 + 0.00393 * (t_c - 20.0))
 }
 
-/// AC resistance factor FR of a round-wire winding (one section), at `t_c`.
-/// ≤ 2 layers: x = layers·0.35·d^1.5·√(N·s·f/(Lleg·k)), FR = 1 + 0.076·x⁴ (x < 2) or x;
-/// more layers: FR = 1 + 0.5·(d/d_opt)^6 / k². k = copper resistivity relative to 96 °C. mm and kHz.
-/// Turns and layers are the section's *effective* values (× the field ratio, see [`field_ratio`]); A
-/// split build is the case ratio ½ (N/2 turns with half the layers).
-pub fn wire_fr(turns: f64, strands: u32, layers: f64, d: f64, f: f64, lleg: f64, t_c: f64) -> f64 {
-    let k = rho_copper(t_c) / rho_copper(96.0);
-    let (n, s, f_khz, lleg_mm, d_mm) = (turns, strands as f64, f * 1e-3, lleg * 1e3, d * 1e3);
-    if layers <= 2.0 {
-        let x = layers * 0.35 * d_mm.powf(1.5) * (n * s * f_khz / lleg_mm / k).sqrt();
-        if x < 2.0 { 1.0 + 0.076 * x.powi(4) } else { x }
-    } else {
-        let d_opt = wire_opt(turns.round().max(1.0) as u32, strands, f, lleg, layers.round() as u32) * 1e3;
-        1.0 + 0.5 * (d_mm / d_opt).powi(6) / (k * k)
+/// Dowell's one-dimensional result, Rac/Rdc = (x/2)·[A + k·B] with A = (sinh x + sin x)/(cosh x − cos x),
+/// B = (sinh x − sin x)/(cosh x + cos x), x = h/δ·√η. For `m` whole layers from zero field k = (4m² − 1)/3, which
+/// is the familiar Δ·[A(2Δ) + 2(m² − 1)/3 · B(Δ)] written out (P. L. Dowell, Proc. IEE 113(8), 1966).
+pub(crate) fn dowell(x: f64, k: f64) -> f64 {
+    if x < 1e-3 {
+        return 1.0;
     }
+    // For large x the two quotients are 1 (and sinh/cosh would overflow).
+    let (a, b) = if x > 40.0 {
+        (1.0, 1.0)
+    } else {
+        ((x.sinh() + x.sin()) / (x.cosh() - x.cos()), (x.sinh() - x.sin()) / (x.cosh() + x.cos()))
+    };
+    (x / 2.0 * (a + k * b)).max(1.0)
+}
+
+/// The k of [`dowell`] for `layers` layers whose field runs from (r − 1)·F to r·F, r = the field ratio
+/// (see [`field_ratio`]): the mean over the layers of (2·m_layer − 1)². r = 1 is a winding starting at zero field,
+/// r = ½ one centred in a symmetric field.
+pub(crate) fn dowell_k(layers: f64, r: f64) -> f64 {
+    4.0 * layers * layers * r * (r - 1.0) + (4.0 * layers * layers - 1.0) / 3.0
+}
+
+/// AC resistance factor FR of one section of a winding: `turns` of `wire` in `layers` layers over `breadth` (m),
+/// field ratio `ratio`, at `f` (Hz) and `t_c`. Each round conductor is taken as the square of equal area
+/// (side d·√(π/4)); the porosity η is the share of the breadth the conductors of a layer cover, at turns / layers
+/// turns per layer (so a part-filled last layer does not add ampere-turns the winding has not got). A litz bundle
+/// is a square stack of strands (√n across, √n deep); the twisting's bundle-level proximity effect is left out.
+/// One sinusoid at `f`: the harmonics of a pulsed current are not counted, so it reads low for those.
+pub fn wire_fr(wire: &Wire, turns: f64, layers: f64, ratio: f64, breadth: f64, f: f64, t_c: f64) -> f64 {
+    let (across, depth) = fr_geometry(wire);
+    let h = wire.d * (PI / 4.0).sqrt();
+    let eta = (turns / layers.max(1.0) * across as f64 * h / breadth).clamp(1e-6, 1.0);
+    let delta = (rho_copper(t_c) / (PI * f * MU0)).sqrt();
+    dowell(h / delta * eta.sqrt(), dowell_k(layers * depth, ratio))
 }
 
 /// One winding section in build order (outwards from the centre leg) with the MMF per primary ampere at
@@ -269,9 +298,8 @@ pub(crate) fn geometry(secs: &[Section], n_windings: usize) -> Vec<Vec<(u32, f64
 }
 
 /// Suggested bare diameter (m) for one winding carrying `c`: the 0.01 mm step from 0.05 to 3 mm with the
-/// lowest loss Rdc·I_avg² + Rac·(I_rms² − I_avg²) at `t_c` whose layers fit in `height` (m). The
-/// optimum-diameter formula alone ignores the current (13 A/mm² in a 50 W test case), so it is not used
-/// here; the FR model is. Falls back to the thinnest wire that fits the breadth.
+/// lowest loss Rdc·I_avg² + Rac·(I_rms² − I_avg²) at `t_c` whose layers fit in `height` (m), with the FR of
+/// [`wire_fr`]. Falls back to the thinnest wire that fits the breadth.
 pub fn suggest_wire(w_turns: u32, strands: u32, c: &Current, f: f64, build: &Build, height: f64, t_c: f64, secs: &[(u32, f64)]) -> f64 {
     suggest_wire_insulated(w_turns, strands, Insulation::Enamelled, 0.0, c, f, build, height, t_c, secs)
 }
@@ -294,7 +322,7 @@ pub fn suggest_wire_insulated(w_turns: u32, strands: u32, ins: Insulation, coat:
     best.map(|(d, _)| d).or(thinnest).unwrap_or(5e-5)
 }
 
-/// Wire insulation (owner's review 2026-10-24, M4): enamelled magnet wire (outer diameter from the empirical fit), or
+/// Wire insulation (owner's review 2026-10-24, M4): enamelled magnet wire (outer diameter of grade 2 wire, [`wire_outer`]), or
 /// a wire whose outer diameter is the bare diameter plus its `coat`: triple-insulated (TIW, reinforced insulation on
 /// its own, so no margin tape) or fully insulated (FIW).
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -341,7 +369,7 @@ pub struct Wire {
     /// Added 2026-10-24: older project files are enamelled.
     #[cfg_attr(feature = "serde", serde(default))]
     pub insulation: Insulation,
-    /// Outer minus bare diameter (m) for TIW / FIW (enamelled: not used, the empirical fit gives the outer diameter).
+    /// Outer minus bare diameter (m) for TIW / FIW (enamelled: not used, [`wire_outer`] gives the outer diameter).
     #[cfg_attr(feature = "serde", serde(default))]
     pub coat: f64,
 }
@@ -376,7 +404,7 @@ pub fn litz_outer(n: u32, d: f64) -> f64 {
     LITZ_PACKING * (n.max(1) as f64).sqrt() * wire_outer(d)
 }
 
-/// For the AC resistance fit: a litz bundle as a square stack of strands, √n across and √n deep (Dowell's
+/// For the AC resistance: a litz bundle as a square stack of strands, √n across and √n deep (Dowell's
 /// layered view; the twisting's bundle-level proximity effect is left out). Returns (strands across, depth factor).
 fn fr_geometry(w: &Wire) -> (u32, f64) {
     match w.insulation {
@@ -389,12 +417,12 @@ fn fr_geometry(w: &Wire) -> (u32, f64) {
 }
 
 impl Wire {
-    /// The strand count used across a layer by the AC resistance fit.
+    /// The strand count used across a layer by the AC resistance formula.
     pub fn fr_strands(&self) -> u32 {
         fr_geometry(self).0
     }
 
-    /// The layer-depth factor of the AC resistance fit: 1, or √strands for a litz bundle.
+    /// The layer-depth factor of the AC resistance formula: 1, or √strands for a litz bundle.
     pub fn fr_depth(&self) -> f64 {
         fr_geometry(self).1
     }
@@ -900,7 +928,6 @@ impl Result {
 /// turn-weighted mean of the sections' FR, each from its own layers.
 pub(crate) fn winding_at(w: &Wire, c: &Current, f: f64, build: &Build, t_c: f64, secs: &[(u32, f64)]) -> WindingResult {
     let per: Vec<Option<u32>> = secs.iter().map(|&(n, _)| layers_outer(n, w.side_by_side(), w.outer(), build.breadth())).collect();
-    let (fr_strands, depth) = fr_geometry(w);
     let layers: Option<u32> = per.iter().copied().sum();
     let area = w.strands as f64 * PI * w.d * w.d / 4.0;
     let length = w.turns as f64 * build.core.lav + 1.5 * build.breadth();
@@ -909,7 +936,7 @@ pub(crate) fn winding_at(w: &Wire, c: &Current, f: f64, build: &Build, t_c: f64,
     let fr = if turns > 0.0 {
         secs.iter()
             .zip(&per)
-            .map(|(&(n, m), l)| n as f64 * wire_fr(n as f64 * m, fr_strands, l.unwrap_or(1) as f64 * m * depth, w.d, f, build.core.lleg, t_c))
+            .map(|(&(n, m), l)| n as f64 * wire_fr(w, n as f64, l.unwrap_or(1) as f64, m, build.breadth(), f, t_c))
             .sum::<f64>()
             / turns
     } else {
@@ -1218,6 +1245,42 @@ pub fn check(spec: &Spec, target: &Design, build: &Build) -> Vec<Problem> {
 mod tests {
     use super::LossFit;
 
+    /// [`dowell`] against the published complex form, Rac/Rdc = Re M + (m² − 1)/3 · Re D with M = z·coth z and
+    /// D = 2z·tanh(z/2), z = (1 + j)·x; and the two cases with a known k.
+    #[test]
+    fn dowell_matches_the_complex_form() {
+        use super::{dowell, dowell_k};
+        type C = (f64, f64);
+        let sinh = |(a, b): C| (a.sinh() * b.cos(), a.cosh() * b.sin());
+        let cosh = |(a, b): C| (a.cosh() * b.cos(), a.sinh() * b.sin());
+        let mul = |(a, b): C, (c, d): C| (a * c - b * d, a * d + b * c);
+        let div = |(a, b): C, (c, d): C| ((a * c + b * d) / (c * c + d * d), (b * c - a * d) / (c * c + d * d));
+        for x in [0.3, 1.0, 2.5, 6.0] {
+            let z = (x, x);
+            let half = (x / 2.0, x / 2.0);
+            let m_re = mul(z, div(cosh(z), sinh(z))).0;
+            let d_re = 2.0 * mul(z, div(sinh(half), cosh(half))).0;
+            for m in [1.0, 2.0, 5.0] {
+                let published = m_re + (m * m - 1.0) / 3.0 * d_re;
+                let ours = dowell(x, dowell_k(m, 1.0));
+                assert!((ours / published - 1.0).abs() < 1e-9, "x {x} m {m}: {ours} against {published}");
+            }
+        }
+        // One layer centred in its field is two half layers; two layers centred are one layer on each side.
+        assert_eq!(dowell_k(1.0, 0.5), 0.0);
+        assert_eq!(dowell_k(2.0, 0.5), dowell_k(1.0, 1.0));
+    }
+
+    /// Grade 2 sizes as a second source prints them (Elektrisola's IEC 60317 sheet, up to 0.5 mm), a size between
+    /// two rows, and one above the table.
+    #[test]
+    fn insulated_diameter_follows_the_iec_table() {
+        use super::wire_outer;
+        for (d, outer) in [(0.05, 0.066), (0.1, 0.125), (0.2, 0.239), (0.315, 0.367), (0.5, 0.566), (1.0, 1.094), (0.515, 0.583), (2.0, 2.102)] {
+            assert!((wire_outer(d * 1e-3) * 1e3 - outer).abs() < 1e-9, "{d}: {}", wire_outer(d * 1e-3) * 1e3);
+        }
+    }
+
     /// The temperature factor never goes negative (a fit extrapolated far from its range).
     #[test]
     fn temp_factor_is_not_negative() {
@@ -1384,7 +1447,12 @@ mod tests {
         let geo = [(20, 1.0)];
         let (rs, rl) = (winding_at(&solid, &c, 300e3, &b, 80.0, &geo), winding_at(&litz, &c, 300e3, &b, 80.0, &geo));
         assert!((rl.rdc / rs.rdc - 1.0).abs() < 1e-9, "same copper area, same length: {} vs {}", rl.rdc, rs.rdc);
-        assert!(rl.fr < rs.fr && rl.fr < 1.5, "litz FR {} vs solid {}", rl.fr, rs.fr);
+        assert!(rl.fr < rs.fr / 3.0, "litz FR {} vs solid {}", rl.fr, rs.fr);
+        // Sullivan's separate litz formula, 1 + (π·ω·µ0·N·n)²·d⁶/(768·ρ²·b²), agrees (Dowell's stacked strands come
+        // out π/3 times its proximity term at many layers).
+        let k = PI * (2.0 * PI * 300e3) * MU0 * 20.0 * 100.0 / (rho_copper(80.0) * b.breadth());
+        let sullivan = 1.0 + k * k * litz.d.powi(6) / 768.0;
+        assert!((rl.fr / sullivan - 1.0).abs() < 0.1, "litz FR {} vs Sullivan {sullivan}", rl.fr);
         // Layers count bundles.
         assert_eq!(rl.layers, layers_outer(20, 1, litz.outer(), b.breadth()));
     }
@@ -1551,7 +1619,7 @@ mod tests {
         let m = field_ratio(&secs[1]);
         let c = Current { min: 0.0, max: 2.0, avg: 1.0, rms: 1.2 };
         let w = winding_at(sec, &c, s.fsw, &b, 100.0, &[(ns, m)]);
-        assert!((w.fr - wire_fr(ns as f64 * m, 1, l2 * m, sec.d, s.fsw, b.core.lleg, 100.0)).abs() < 1e-12);
+        assert!((w.fr - wire_fr(&sec, ns as f64, l2, m, b.breadth(), s.fsw, 100.0)).abs() < 1e-12);
 
         // Leakage by hand: P_a (0→Na), ins, S (Na→−Nb), ins, P_b (−Nb→0).
         let h = |n: u32, d: f64| layers(n, 1, d, bw).unwrap() as f64 * wire_outer(d);

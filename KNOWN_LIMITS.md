@@ -15,7 +15,8 @@ it does **not** mean the design is validated. The limits below are what the chec
 
 | Limit | Why it matters | Where |
 |---|---|---|
-| Several magnetics fits (insulated wire diameter, optimum wire and AC-resistance forms, layer factors, build bulge) are empirical and have **no recorded public source** yet; thermal resistance against core volume is quoted by secondary sources only (`design/data_sources.md`) | Treat winding loss and temperature rise as estimates; a cited replacement is open work | tab 3 |
+| Winding AC resistance is Dowell's one-dimensional formula for one sinusoid at fsw: the harmonics of pulsed currents, 2-D fields and fringing at the gap are not counted. Litz is treated as a square stack of strands (no twisting effects) | Copper loss of pulsed-current windings reads low; litz FR is an estimate | tab 3 |
+| Not sourced: enamelled wire build above 1.32 mm (carried on from the 1.32 mm size) and the 1.07 build bulge; thermal resistance against core volume is quoted by secondary sources only (`design/data_sources.md`) | Treat fill and temperature rise as estimates | tab 3 |
 | Starting parts (FETs, diodes, capacitors) are made-up example values | Losses, voltage stress and ESR are only as good as the parts typed in or taken from the library | tab 4, 5 |
 | The shipped library covers Ferroxcube ETD29 to ETD59 and four ferrites, and Magnetics powder toroids of 10 to 48 mm; some sheets are old revisions, and the ferrite loss fits read high against the material sheets | Other shapes need your own rows; check a part against the current data sheet and your stock | library |
 | Core loss uses the Steinmetz-type fit of the material (frequency range of the fit shown); a point outside its range is flagged but not extrapolated sensibly | Losses at the edge of the fit are a guess | `design/core_search.md` |

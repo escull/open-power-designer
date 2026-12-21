@@ -1,7 +1,7 @@
 # Design note: flyback transformer step (slice S1, tab 3 "Magnetics")
 
-Status: built 2026-10-22, owner to review. Empirical core, wire and thermal fits (sources still to be documented, see
-`KNOWN_LIMITS.md`); power stage from `flyback_multi_output.md`.
+Status: built 2026-10-22, owner to review. Material loss fits, IEC wire sizes, Dowell AC resistance (sources:
+`data_sources.md`); power stage from `flyback_multi_output.md`.
 Code: `opd-core/src/magnetics.rs` (model), `opd-core/src/library.rs` (importer), GUI tab 3.
 
 ## 1. How it designs
@@ -17,16 +17,20 @@ The transformer is designed for what the power stage needs (Lp, peak and RMS cur
 | Temperature | losses at the *actual* temperature (fixed-point iteration of T = Ta + P·Rth) |
 | Layers | from the wire: turns per layer = ⌊breadth / (d_out·strands)⌋ |
 | Split / sandwiched | option "Split primary" (on by default, owner 2026-10-22): ½ P, the secondaries, ½ P as real sections (each half its own layers, one more insulation layer); FR from each section's place in the field (next row) |
-| FR and field position | field ratio m = max(|MMF in|, |MMF out|) / |ΔMMF| per section, FR with layers × m and turns × m (Dowell's m-ratio idea). m = 1 for a lone winding, ½ for a centred secondary, > 1 for a secondary in its neighbours' field (multi-output) |
+| FR and field position | field ratio r = max(|MMF in|, |MMF out|) / |ΔMMF| per section, in Dowell's formula (below). r = 1 for a lone winding, ½ for a centred secondary, > 1 for a secondary in its neighbours' field (multi-output) |
 | Wire suggestion | the 0.01 mm step with the lowest winding loss at Ta + allowed rise whose layers fit its share of the build height (share ∝ N·I_rms); then the spare height goes, round by round, to the winding whose loss drops most |
 | Copper | 1.724e-8 Ω·m at 20 °C, α = 0.00393 /K  |
 | π, µ0, f | exact π, 4π·1e-7, f as entered |
 
-Empirical fits used (no better model yet): Steinmetz fit sets (the last set with freqN ≤ f), eddy
-loss with ρ(material, f, T), FR formulas for wire (≤ 2 layers: 0.35·d^1.5 skin term; > 2 layers: the
-(d/d_opt)^6 term, d_opt as above, with the layer factor table), insulated wire
-d_out = 1.14·d^0.921, Rth = 30.5e-3·Ve^−0.54 (fully wound), bulge factor 1.07 on the build height,
-lead length 1.5 × breadth, fringing F = 1 + lg/√Ae · ln(2·Lleg / lg).
+Formulas used: Steinmetz fit sets (the last set with freqN ≤ f), eddy loss with ρ(material, f, T), Dowell's AC
+resistance (below), grade 2 wire diameters of IEC 60317-0-1, Rth = 30.5e-3·Ve^−0.54 (fully wound), bulge factor
+1.07 on the build height, lead length 1.5 × breadth, fringing F = 1 + lg/√Ae · ln(2·Lleg / lg).
+
+AC resistance (2026-12-20, replacing the earlier unsourced fits): for a section of l layers whose field ratio is r,
+x = d·√(π/4)/δ·√η (round wire as the square of equal area, η = the share of the breadth the conductors of one layer
+cover), FR = x/2·[(sinh x + sin x)/(cosh x − cos x) + k·(sinh x − sin x)/(cosh x + cos x)],
+k = 4·l²·r·(r−1) + (4l² − 1)/3. At r = 1 this is Dowell's formula (test `dowell_matches_the_complex_form`).
+One sinusoid at fsw: the harmonics of the pulsed currents are not counted, so FR reads low for them.
 
 Saturation limit: Bsat(T) linear between the material's B25 and B100; the default Bpk,max is 80 % of
 Bsat at Ta + allowed rise (user-editable).
@@ -78,14 +82,14 @@ overfill the window by a few µm). Owner's design (EFD25, 3C94, 200 kHz, ambient
 | 0.10 mm | 77 : 12 : 9 : 9 | 0.102 mm | 66 mT | 39 mW | 11.97 V |
 
 Wire insulation (2026-10-24, owner's review M4; `magnetics::Insulation`, `Wire::coat`): each winding is enamelled
-(outer diameter from the empirical fit), TIW or FIW (outer = bare + coat; starting coats GUESS: TIW 0.2 mm,
-FIW 0.06 mm). Layers, build height, the wire suggestion and the leakage use the outer diameter; the AC resistance
-(FR) still assumes enamel spacing (thicker insulation lowers the copper fill, so FR is a little pessimistic). Tab 3's
+(outer diameter: IEC 60317 grade 2 maximum), TIW or FIW (outer = bare + coat; starting coats GUESS: TIW 0.2 mm,
+FIW 0.06 mm). Layers, build height, the wire suggestion and the leakage use the outer diameter; in the AC resistance
+thicker insulation shows up as fewer turns per layer (more layers, lower porosity). Tab 3's
 insulation table also takes a wire from the component library (bare diameter, coat and strands).
 
 Litz (2026-10-24, owner's review M3; `Insulation::Litz`): `strands` strands of bare diameter d twisted into one
 bundle per turn. Bundle outer diameter 1.155·√n·d_out(d) (GUESS packing) + serving (coat); layers count bundles;
-R_dc from all n strands' copper; FR from the same fit with the bundle as a square stack of strands: d = strand
+R_dc from all n strands' copper; FR from the same formula with the bundle as a square stack of strands: d = strand
 diameter, √n strands across, layers × √n deep (Dowell's layered view; the twisting's bundle-level proximity effect
 is left out, so FR is a little optimistic for poorly twisted litz). A library litz wire sets n, d and the serving
 so the bundle matches its catalogue diameter. Test: 100 × 0.1 mm against one 1 mm wire, same R_dc, FR far lower
@@ -115,6 +119,7 @@ Cores, materials, loss fits and resistivity come from the component library, fil
 (`release/seed`) and the user's imports; `--data <dir>` or `OPD_DATA` adds a folder in the seed format.
 
 ## 6. First result (2026-10-22, app defaults: 85-375 V, 12 V / 4 A + 5 V / 2 A, 100 kHz, CCM, 3C90)
+Worked with the earlier wire and FR fits; kept as history, today's figures differ (2026-12-20).
 At Vin 85 V, full load, suggested wires, 0.1 mm insulation (field-ratio FR and split build included):
 | Core | Build | N1 : N12 : N5 | Ø P / 12 V / 5 V | gap | copper | rise | leakage | checks |
 |---|---|---|---|---|---|---|---|---|

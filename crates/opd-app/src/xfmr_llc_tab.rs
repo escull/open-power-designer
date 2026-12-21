@@ -682,12 +682,14 @@ pub(crate) mod tests {
         Some(app)
     }
 
-    /// Both bridges on an ETD39: the transformer and inductor follow their suggestions, the as-built tank is tab 2's within the limits and has no flux, window or heat problems; the
+    /// Both bridges (half on an ETD39, full on an ETD44): the transformer and inductor follow their suggestions, the as-built tank is tab 2's within the limits and has no flux, window or heat problems; the
     /// measured leakage replaces the inductor; the builds survive a save and open.
     #[test]
     fn llc_tab_3() {
         for t in [Topology::LlcHalfBridge, Topology::LlcFullBridge] {
-            let Some(mut app) = app(t, "ETD39") else { return };
+            // The full bridge runs 0.1 K over its 40 K rise on an ETD39 with the starting litz, so it gets the next size.
+            let size = if t == Topology::LlcFullBridge { "ETD44" } else { "ETD39" };
+            let Some(mut app) = app(t, size) else { return };
             let s = app.llc_spec();
             let a = app.llc_built();
             assert!((a.n / s.n - 1.0).abs() <= lx::RATIO_LIMIT, "{t:?}: n {} vs {}", a.n, s.n);

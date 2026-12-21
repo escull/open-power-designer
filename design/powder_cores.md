@@ -81,9 +81,10 @@ Code: `powder::smallest`, tab button with a "% margin" and a "strands up to N" b
   are not flat sheets, and the outer layers sit on a longer circumference). One sinusoid at fsw: a triangular ripple has
   harmonics (3rd, 5th, ...) with larger FR, so the ripple loss is somewhat low (not by an order of magnitude). The 50 Hz
   part (PFC) and the DC part keep FR = 1.
-- D4: tests `toroid_fr_is_dowell` (values from an independent evaluation: 5.2 / 15.7 / 57.5 at 1 / 2 / 4 layers for the
+- D4: tests `toroid_fr_is_dowell` (values from an independent evaluation: 5.3 / 15.9 / 58.4 at 1 / 2 / 4 layers for the
   PFC pick's winding; thin-wire limit 1; no overflow; no jump between layers), `litz_beats_solid_wire_of_the_same_copper_in_a_toroid`.
-  Only the powder models (buck family, forward output inductor, PFC) changed; the ferrite transformer and inductor keep the empirical fit.
+  Only the powder models (buck family, forward output inductor, PFC) changed then. Since 2026-12-20 the ferrite
+  transformer and inductor use the same Dowell function (`magnetics::dowell`), with the field ratio of each section.
 
 ## Open
 - Iron-powder ageing (thermal ageing of the binder raises core loss over years): the vendors so far make alloy

@@ -117,7 +117,7 @@ const SECTIONS: &[(&str, &str, &str)] = &[
     ),
     (
         "A2 Transformer (tab 3)",
-        "design/flyback_transformer.md; empirical material and winding fits",
+        "design/flyback_transformer.md; material loss fits, IEC 60317 wire sizes, Dowell AC resistance",
         "Peak flux in Amin and AC flux in Ae:
         = B_pk = Lp·I_pk/(N1·Amin),   ΔB = Vin·t_on/(N1·Ae),   b_ac = ΔB/2
         Primary turns: the fewest that keep B_pk at or below the limit, then more until the gap reaches its minimum and every output is within 5 %:
@@ -129,8 +129,11 @@ const SECTIONS: &[(&str, &str, &str)] = &[
         = P_eddy = π·f²·b_ac²·Ae·Ve/(4·ρ(f, T))
         Gap and inductance (fringing factor F):
         = µe = 1/(1/µi + lg/(F·le)),   F = 1 + lg/√Ae·ln(2·Lleg/lg),   Lp = µ0·µe·N1²·Ae/le
-        Copper (per winding, per section of the build): R_dc = ρ_Cu(T)·(N·MLT + 1.5·b)/A_Cu, R_ac = FR·R_dc (empirical layer-factor fit), loss R_dc·I_avg² + R_ac·(I_rms² − I_avg²).
-        Wire outer diameter: enamelled 1.14·d^0.921 (mm, empirical fit); TIW / FIW d + coat; litz bundle 1.155·√n·d_out + serving. Litz AC resistance: the same fit with the strand diameter, √n strands across and the layers × √n deep. Turns per layer ⌊b/(d_out·strands)⌋, layers = ⌈turns / turns per layer⌉.
+        Copper (per winding, per section of the build): R_dc = ρ_Cu(T)·(N·MLT + 1.5·b)/A_Cu, R_ac = FR·R_dc (Dowell), loss R_dc·I_avg² + R_ac·(I_rms² − I_avg²).
+        FR (Dowell, one sinusoid at fsw), l = layers of the section, r = its field ratio (1 from zero field, ½ centred):
+        = x = d·√(π/4)/δ·√η,   FR = x/2·[(sinh x + sin x)/(cosh x − cos x) + k·(sinh x − sin x)/(cosh x + cos x)],   k = 4·l²·r·(r−1) + (4·l² − 1)/3
+        δ = √(ρ/(π·f·µ0)), η = share of the breadth the conductors of one layer cover. Litz: the strand diameter, √n strands across and l·√n layers deep.
+        Wire outer diameter: enamelled, the grade 2 maximum of IEC 60317-0-1; TIW / FIW d + coat; litz bundle 1.155·√n·d_out + serving. Turns per layer ⌊b/(d_out·strands)⌋, layers = ⌈turns / turns per layer⌉.
         Temperature (fully wound core): T = T_a + (P_core + P_Cu)·Rth, solved by iteration with temperature-dependent losses:
         = Rth = 30.5×10⁻³·Ve^−0.54   (K/W, Ve in m³)
         Leakage (low frequency): the magnetising force per primary ampere m(x) along the build, linear across each section, flat across the insulation:

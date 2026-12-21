@@ -38,8 +38,8 @@ measured), 3C30, Magnetics ferrites, and core shapes other than ETD and powder t
 | Thermal resistance `30.5e-3·Ve^-0.54` (Ve in m³), which is `53·Ve^-0.54` with Ve in cm³ | **Secondary sources only:** quoted by [Encyclopedia Magnetica](https://www.e-magnetica.pl/doku.php/thermal_resistance) for EE, EI, ETD and EC transformers; [WC Magnetics](https://www.wcmagnetics.com/wp-content/uploads/2015/02/appnote11.28.10.pdf) quotes `53·Ve^-0.53`. Both seen as search summaries, not read; no primary document found |
 | Fringing `1 + lg/√Ae·ln(2·Lleg/lg)` | Textbook form (McLyman, *Transformer and Inductor Design Handbook*); not re-read for this note |
 | Copper resistivity 1.724e-8 Ω·m, 0.393 %/K | Standard annealed copper (IEC 60028) |
-| Insulated diameter `1.14·d^0.921` | **No source found.** Candidate replacement: the IEC 60317 grade 2 diameter table |
-| Layer factors, optimum diameter `(17.1·Lleg/(N·s·f))^0.333`, AC resistance `1 + 0.076·x⁴` | **No source found.** Candidate replacement: Dowell, *Proc. IEE* 113(8), 1966 |
+| Insulated diameter of enamelled wire | **Sourced:** grade 2 maximum overall diameters of IEC 60317-0-1, 0.036 to 1.32 mm, as tabulated by [Heermann GmbH](https://mikrocontroller.net/attachment/413593/Kupferlackdraehte-Allgemeine-Anforderungen-nach-DIN-EN-IEC-60317-0-1.pdf) from DIN EN 60317-0-1 (09/2014); the 47 sizes up to 0.5 mm that [Elektrisola](https://www.elektrisola.com/Attachments/TechnicalDataBySize/ELEKTRISOLA_EnCuWire_IECJIS_Datasheet_eng.pdf) also lists agree. **Above 1.32 mm, not sourced:** the build of the 1.32 mm size (0.102 mm) is carried on |
+| AC resistance of windings | **Sourced:** Dowell, *Proc. IEE* 113(8):1387-1394, 1966, [doi](https://doi.org/10.1049/piee.1966.0236), in the form given on [Wikipedia](https://en.wikipedia.org/wiki/Proximity_effect_(electromagnetism)). The paper itself was not read. Field position, litz as a square stack of strands and the porosity are our application of it |
 | Build bulge 1.07 | **No source found.** Our own allowance |
 
-Replacing the last three rows would change winding-loss and fill results, so it has not been done.
+The layer factors and optimum-diameter formula of earlier versions are gone (2026-12-20).

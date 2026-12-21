@@ -244,17 +244,7 @@ pub fn toroid_fr(wire: &Wire, turns: f64, layers: u32, breadth: f64, f: f64, t_c
     let per_layer = breadth / (pitch * wire.side_by_side() as f64);
     let eta = (turns.min(per_layer).max(1.0) * across * h / breadth).clamp(1e-6, 1.0);
     let delta = (rho_copper(t_c) / (PI * f * MU0)).sqrt();
-    let x = h / delta * eta.sqrt();
-    if x < 1e-3 {
-        return 1.0;
-    }
-    // For large x the two quotients are 1 (and sinh/cosh would overflow).
-    let (q1, q2) = if x > 20.0 {
-        (1.0, 1.0)
-    } else {
-        (((2.0 * x).sinh() + (2.0 * x).sin()) / ((2.0 * x).cosh() - (2.0 * x).cos()), (x.sinh() - x.sin()) / (x.cosh() + x.cos()))
-    };
-    (x * (q1 + 2.0 * (m * m - 1.0) / 3.0 * q2)).max(1.0)
+    crate::magnetics::dowell(h / delta * eta.sqrt(), crate::magnetics::dowell_k(m, 1.0))
 }
 
 /// Temperature rise (K) for loss `p` (W) from surface `area` (m²): (P[mW] / A[cm²])^0.833.
@@ -767,15 +757,15 @@ mod tests {
 
     #[test]
     fn toroid_fr_is_dowell() {
-        // The PFC powder pick that showed FR 767 with the transformer fit: 196 turns of 1.47 mm on a 34 mm hole at
-        // 100 kHz, 58.1 C. Reference values from an independent evaluation of the formula (Python, same inputs).
+        // A PFC powder pick: 196 turns of 1.47 mm on a 34 mm hole at 100 kHz, 58.1 C. Reference values from an
+        // independent evaluation of Dowell's formula (Python, same inputs; outer diameter 1.572 mm).
         let w = Wire::new(196, 1.47e-3, 1);
         let breadth = PI * (34e-3 - w.outer());
         let at = |layers| toroid_fr(&w, 196.0, layers, breadth, 100e3, 58.1);
-        assert!((at(1) / 5.204366 - 1.0).abs() < 1e-5, "{}", at(1));
-        assert!((at(2) / 15.659785 - 1.0).abs() < 1e-5, "{}", at(2));
-        assert!((at(4) / 57.481463 - 1.0).abs() < 1e-5, "{}", at(4));
-        // More layers always cost more, and without the jump the transformer fit had at the third layer.
+        assert!((at(1) / 5.292380 - 1.0).abs() < 1e-5, "{}", at(1));
+        assert!((at(2) / 15.907795 - 1.0).abs() < 1e-5, "{}", at(2));
+        assert!((at(4) / 58.369457 - 1.0).abs() < 1e-5, "{}", at(4));
+        // More layers always cost more, without a jump.
         let v: Vec<f64> = (1..=8).map(at).collect();
         assert!(v.windows(2).all(|p| p[1] > p[0] && p[1] / p[0] < 4.0), "{v:?}");
         // Thin wire at low frequency: no proximity or skin effect.

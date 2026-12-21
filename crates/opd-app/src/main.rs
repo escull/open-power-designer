@@ -1464,7 +1464,7 @@ impl App {
                         }
                     });
                     if w.insulation == mag::Insulation::Enamelled {
-                        ui.weak("empirical fit");
+                        ui.weak("IEC grade 2");
                     } else {
                         let mut c = w.coat * 1e3;
                         if ui.add(crate::typed(&mut c).fixed_decimals(3).suffix(" mm").range(0.0..=2.0)).help(help::field("Coat").unwrap_or("")).changed() {
