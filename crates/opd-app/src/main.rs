@@ -100,8 +100,15 @@ use opd_core::topology::{Family, Topology};
 use opd_core::waveform::{waveforms, Trace};
 
 fn main() -> eframe::Result {
+    // `--size WxH` sets the window size (logical pixels), for screenshots.
+    let size = std::env::args()
+        .skip_while(|a| a != "--size")
+        .nth(1)
+        .and_then(|s| s.split_once('x').and_then(|(w, h)| Some([w.parse::<f32>().ok()?, h.parse::<f32>().ok()?])))
+        .filter(|s| s.iter().all(|v| (400.0..=6000.0).contains(v)))
+        .unwrap_or([1180.0, 620.0]);
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([1180.0, 620.0]).with_title("Open Power Designer"),
+        viewport: egui::ViewportBuilder::default().with_inner_size(size).with_title("Open Power Designer"),
         // OpenGL: the default wgpu start-up hung on the owner's machine (see Cargo.toml).
         renderer: eframe::Renderer::Glow,
         ..Default::default()

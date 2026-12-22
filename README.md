@@ -7,6 +7,8 @@ emissions, and ends with a report, a bill of materials and LTspice files (open a
 It is a design aid, not a sign-off. Nothing has yet been compared with a measured, built supply. Read
 [KNOWN_LIMITS.md](KNOWN_LIMITS.md) before trusting a number.
 
+![Open Power Designer, tab 2 (power stage) of a two-output flyback: the design, the circuit and the operating point at 85 V in](docs/screenshot-power-stage.png)
+
 ## Topologies
 
 | Group | Topologies | Checked on screen, tab by tab |
