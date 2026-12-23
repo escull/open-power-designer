@@ -1,6 +1,6 @@
 # Hardening sweep
 
-Every topology driven through the whole app headless, looking for what a person would hit and the feature tests would not: `crates/opd-app/src/stress.rs`. The tests are `#[ignore]`d (about 15 minutes in all on the owner's machine); one short form runs with the normal tests.
+Every topology driven through the whole app headless, looking for what a person would hit and the feature tests would not: `crates/opd-app/src/stress.rs`. The tests are `#[ignore]`d (about 15 minutes in all on the maintainer's machine); one short form runs with the normal tests.
 
 ```bash
 cargo test --offline -p opd-app stress_sweep -- --ignored --nocapture

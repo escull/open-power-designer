@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! DC-bias derating of the capacitor banks (owner 2026-11-14): `effective` returns a copy of a capacitor `Build` whose
+//! DC-bias derating of the capacitor banks (maintainer 2026-11-14): `effective` returns a copy of a capacitor `Build` whose
 //! parts carry their working capacitance at the DC voltage across each bank (see `capacitors::Bias`). The banks'
 //! `evaluate` functions call it first, at their own operating point, so ripple, current sharing and losses use the
 //! derated capacitance; parts with `Bias::Off` are unchanged. The DC voltages: the input bank at Vin, an output bank at

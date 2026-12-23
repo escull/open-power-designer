@@ -22,8 +22,8 @@ DCM times (the series pair l1 ∥ l2, i1 = −i2 while both semiconductors are o
 | output capacitor ripple current | pulsed (diode − I_o) | i2 − I_o (small) | i2 − I_o (small) |
 | FET / diode voltage when off | V_in + V_o' (+ ½ΔV_C1) | same | same |
 
-The Zeta's C1 voltage is the output voltage with the sign opposite to the diode's polarity (the sheet shows −V_out); the Ćuk's C1 voltage is the
-input plus the output (the sheet shows V_in − V_out; ours is the same, no V_f: the diode drop is in the duty and in the switch's off-state voltage, not in C1's average, checked in LTspice 2026-11-11).
+The Zeta's C1 voltage is the output voltage with the sign opposite to the diode's polarity; the Ćuk's C1 voltage is the
+input plus the output (no V_f: the diode drop is in the duty and in the switch's off-state voltage, not in C1's average, checked in LTspice 2026-11-11).
 A high-side switch needs a high-side gate drive (a floating driver or a bootstrap); the loss model counts the same driver power, the BOM says so.
 
 ## 2. Small signal (D1)
@@ -39,19 +39,18 @@ The right-half-plane zero is read from the numerator: with the output node held 
 a 4×4 linear system (i1, i2, u, d̂) whose determinant is the numerator; the output capacitor drops out. For the Ćuk and the Zeta the output node's balance has no
 s (i2 = 0 at the zero), so the determinant is a quadratic:
 
-- Ćuk: the quadratic has a complex pair of roots at ω² = (1 − D)/(L1·C1): **a complex right-half-plane pair**, exactly the frequency
-  of the sheet's Ćuk "RHPZ" (the sheet's formula is that pair's frequency; test `cuk_rhpz_is_the_complex_pair`). The model returns the magnitude of the lowest
+- Ćuk: the quadratic has a complex pair of roots at ω² = (1 − D)/(L1·C1): **a complex right-half-plane pair** (test `cuk_rhpz_is_the_complex_pair`). The model returns the magnitude of the lowest
   right-half-plane root, real or complex.
-- Zeta: the same quadratic as the Ćuk's (after the correction above), (L1·C1·g/D)·s² − I_sum·L1·s + (1−D)·g/D = 0, g = V_in + V_o': a complex right-half-plane pair at ω² = (1 − D)/(L1·C1) (test `zeta_rhpz_is_the_quadratic_root`). The sheet has no RHPZ for the Zeta.
+- Zeta: the same quadratic as the Ćuk's (after the correction above), (L1·C1·g/D)·s² − I_sum·L1·s + (1−D)·g/D = 0, g = V_in + V_o': a complex right-half-plane pair at ω² = (1 − D)/(L1·C1) (test `zeta_rhpz_is_the_quadratic_root`).
 - SEPIC: the existing cubic (D1 of `sepic_stage.md`); the determinant method reproduces it when the diode drop is left out (test `state_space_matches_the_sepic_cubic`;
   with V_f the closed form is the V_f = 0 formula, the determinant uses the real V_o').
 
-## 3. Differences from the sheets, on purpose
+## 3. Choices made on purpose
 
-- The sheets' 1 ns CCM zero time; their C1 ripple formula I_in·(1 − D)/(C1·f) (ours is the integral of the real C1 current: within 0.3 % in CCM when the currents
-  stay positive, larger in DCM: up to 25 % in the tests); the Ćuk sheet's DCM output-capacitor RMS uses the wrong end of the L2 ripple; the Zeta sheet's minimum
-  inductances use the load slider's current (ours, the Ćuk's and the SEPIC's use the full load, the worst case).
-- The Ćuk sheet's L1 / L2 averages are computed from the (slightly inconsistent) shape: 4e-4 off the true average in CCM; ours are the true averages.
+- C1 ripple is the integral of the real C1 current, not I_in·(1 − D)/(C1·f): within 0.3 % of that formula in CCM when the currents stay positive, larger in
+  DCM (up to 25 % in the tests). The Ćuk's DCM output-capacitor RMS uses the true L2 ripple. The Zeta's minimum inductances use the full load (the worst
+  case), as the Ćuk's and the SEPIC's do.
+- The L1 / L2 averages are the true averages of the current shapes, not an approximation from the ripple (which is 4e-4 off in CCM).
 
 ## 4. Tests
 

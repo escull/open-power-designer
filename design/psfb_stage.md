@@ -1,7 +1,7 @@
 # Phase-shifted full bridge: power stage (slice 8, step 2)
 
 Code: `opd-core::psfb` (the stage on top of `opd-core::bridge`'s output side), LTspice
-bench in this note's section 4. Own derivation; the sheet is only a check of the nominal numbers.
+bench in this note's section 4. Own derivation.
 
 ## 1. What the converter does (own derivation, LTspice-confirmed)
 

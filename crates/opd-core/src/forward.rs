@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Forward family power stages (slice 3, owner's choice 2026-10-25): single-switch with a reset winding, two-switch
+//! Forward family power stages (slice 3, maintainer's choice 2026-10-25): single-switch with a reset winding, two-switch
 //! and active clamp, one output. Textbook equations with the
 //! differences listed below; design note `design/forward_stage.md` (assumptions F1-F10).
 //!

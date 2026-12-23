@@ -1,6 +1,6 @@
 # Design note: output rectifiers, diode or synchronous rectifier (tab 4, lower part)
 
-Status: built 2026-10-23, owner to review (owner's idea: "should / when do we select diode vs SR?").
+Status: built 2026-10-23, maintainer to review (maintainer's idea: "should / when do we select diode vs SR?").
 Code: `opd-core/src/rectifier.rs` (model),
 `opd-app/src/rectifier_tab.rs` (tab 4 section), budget in `opd-core/src/budget.rs`.
 
@@ -27,7 +27,7 @@ Check (Vin max, full load, the highest reverse voltage V_rev = Vout + Vin/n): V_
 (default 80 %, GUESS: the turn-off ringing is not modelled, so keep margin); SR gate drive above the
 FET's Miller plateau.
 
-## 2. The suggestion (the owner's question: when SR?)
+## 2. The suggestion (the maintainer's question: when SR?)
 At Vin min, full load (the largest conduction loss): SR is suggested when it saves at least 1 % of that
 output's power **and** at least 0.2 W (both GUESS thresholds; below them the controller, the extra part
 and the turn-off timing risk are not worth it). Rule of thumb it reproduces (CONSISTENT with common

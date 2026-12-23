@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Hardening sweep (owner's plan, 2026-11-05): every topology through a range of requirements, each tab drawn at the corners of the sliders, the report, the BOM, the LTspice drawings and a save and open. It looks for panics,
+//! Hardening sweep (maintainer's plan, 2026-11-05): every topology through a range of requirements, each tab drawn at the corners of the sliders, the report, the BOM, the LTspice drawings and a save and open. It looks for panics,
 //! NaN or infinity on the screen or in the report, slow frames, drawing faults and tabs that change on reopening. `cargo test -p opd-app stress_sweep -- --ignored --nocapture`, with OPD_STRESS_OUT=<file> for the log; OPD_STRESS_ONLY=<name part>
 //! narrows it.
 

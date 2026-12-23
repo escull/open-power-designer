@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The project-wide derating level (owner 2026-11-14: some projects require 80 % or even 60 %).
+//! The project-wide derating level (maintainer 2026-11-14: some projects require 80 % or even 60 %).
 //!
 //! Tab 1 has a selector: "As set on each tab" (the starting values stay), 90 / 80 / 70 / 60 % or a typed level. A
 //! level is written into every derating box of the design (FET V_DS, diode V_RRM, capacitor voltage) when it is
@@ -171,7 +171,7 @@ impl App {
     }
 }
 
-/// A stress is "close to its limit" above this share of the derated limit (owner 2026-11-14: amber, shown but not
+/// A stress is "close to its limit" above this share of the derated limit (maintainer 2026-11-14: amber, shown but not
 /// counted in the open-problems total; red stays for a stress over the limit).
 pub(crate) const LITTLE_MARGIN: f64 = 0.9;
 

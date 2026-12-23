@@ -2,7 +2,7 @@
 
 Code: `opd-core::forward` (model), `opd-app::stage_fwd_tab` (tab 2: turns ratio, Lm with its magnetising-current
 target, L, reset ratio; corners; operating point, waveforms, checks). Built 2026-10-25 (slice 3, steps 2a and 2b). Own model.
-Owner's choices 2026-10-25: all three
+Maintainer's choices 2026-10-25: all three
 variants, one output first, reset ratio selectable (1:1 default), diode or synchronous rectifiers (tab 4).
 
 ## 1. What it does
@@ -106,7 +106,7 @@ runs the stage with the ratios and Lm as built.
 
 | # | Assumption | Status | Effect if wrong |
 |---|---|---|---|
-| F1 | One output. | stated (owner, 2026-10-25) | Multiple outputs (coupled output inductor) later. |
+| F1 | One output. | stated (maintainer, 2026-10-25) | Multiple outputs (coupled output inductor) later. |
 | F2 | Ideal switches and transformer apart from the diode drops: no R_DS(on), winding resistance or core loss here (tabs 3, 4 and 6 add them and feed them back as P_x). | stated | As the buck family. |
 | F3 | Reset by volt-seconds with the diode drops; the reset must finish within the period (single, two-switch). | CONSISTENT (textbook) | A core that does not reset walks to saturation: flagged. |
 | F4 | All diodes share one drop Vf (rectifier, freewheeling, reset). | GUESS | Separate parts on tab 4 may differ; the reset diode's drop barely matters. |

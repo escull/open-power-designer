@@ -2,7 +2,7 @@
 //! Switching step of the SEPIC (slice 6, tab 4): the main FET's losses with the flyback's gate-charge model
 //! (`switching::gate_times`) and the output diode with the rectifier loss model (`rectifier::diode_loss_at`). The build is the
 //! non-isolated family's (`ni_switching::Build`): FET, drive, rectifier data; the SEPIC always uses the diode (no synchronous
-//! rectifier: owner scope 2026-11-03). Design note `design/sepic_switching.md`. SI units.
+//! rectifier: maintainer scope 2026-11-03). Design note `design/sepic_switching.md`. SI units.
 //!
 //! The switch carries i1 + i2 during the on-time, the diode the same sum during the off-time (`sepic::Point`).
 //! - Conduction: I_sw,rms²·R_DS(on)·hot factor.

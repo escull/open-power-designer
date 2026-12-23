@@ -182,7 +182,7 @@ pub struct CapLabel {
 }
 
 /// Tab 5: the input side (AC line and bridge, or a DC source; the bulk bank part by part) into the flyback stage,
-/// and every output's rectifier, bank and load (owner's review K1).
+/// and every output's rectifier, bank and load (maintainer's review K1).
 pub fn capacitors(ui: &mut egui::Ui, ac: bool, input: &[CapLabel], outputs: &[(String, Vec<CapLabel>, String)]) {
     let step = 3.2; // room for a label beside each part
     let fs = 0.4;
@@ -285,7 +285,7 @@ pub struct Stage2Labels {
 const STAGE_W: f32 = 8.8;
 
 /// Tab 8: line through the LISN, X capacitor, CM choke, DM inductance (half per line), Y capacitors to earth,
-/// bridge, bulk (and damping) into the converter, whose drain-to-earth capacitance drives the CM noise (owner's
+/// bridge, bulk (and damping) into the converter, whose drain-to-earth capacitance drives the CM noise (maintainer's
 /// review E1). DC input (`bridge` off): the same without the bridge, the lines straight on to the input bank.
 pub fn emi_filter(ui: &mut egui::Ui, l: &EmiLabels) {
     let fs = 0.4;

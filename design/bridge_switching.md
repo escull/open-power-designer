@@ -1,6 +1,6 @@
 # Switching step for the bridge family (tab 4, slice 5)
 
-Code: `opd-core::bridge_switching` (model), `opd-app::bridge_switching_tab` (tab). Built 2026-11-01 (slice 5, step 4). Owner's choice
+Code: `opd-core::bridge_switching` (model), `opd-app::bridge_switching_tab` (tab). Built 2026-11-01 (slice 5, step 4). Maintainer's choice
 2026-11-01: the push-pull's leakage spike gets a clamp part with its loss; rectifiers diode or synchronous. Power stage:
 `design/bridge_stage.md` (B1-B14), transformer `design/bridge_transformer.md` (T1-T9); the loss models are the forward tab 4's
 (`design/forward_switching.md`, W1-W12) and the rectifiers' (`design/flyback_rectifiers.md`), adapted.

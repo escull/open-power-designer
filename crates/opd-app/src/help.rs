@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Help zone (owner's review 2026-10-24, item X1): a fixed panel at the bottom whose text follows the mouse and
+//! Help zone (maintainer's review 2026-10-24, item X1): a fixed panel at the bottom whose text follows the mouse and
 //! the focused box. Widgets register their help with [`Help::help`] (tooltip and panel) or, in the shared input
 //! helpers, from [`field`] by their label. The panel shows, in order: what is under the mouse, the box being
 //! typed in, the tab's overview. It reads what the previous frame registered (one frame behind, unnoticeable).

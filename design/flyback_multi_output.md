@@ -1,6 +1,6 @@
 # Design note: flyback with several secondaries (slice S1)
 
-Status: agreed with the owner 2026-10-21 (answers in §5).
+Status: agreed with the maintainer 2026-10-21 (answers in §5).
 
 ## 1. Idea: one reflected voltage, one equivalent output
 All secondaries see the same core flux, so during the off-time every winding k is clamped to its output
@@ -36,7 +36,7 @@ first-order estimate is then possible, e.g. for two windings
   L_lk ≈ µ0 · Np² · MLT · (h_ins + (h_p + h_s)/3) / b_w   (referred to the primary),
 with sandwiching / interleaving dividing the field regions. The estimate feeds back into the power stage:
 secondary current sharing and cross-regulation, primary clamp / snubber energy (½·L_lk·I_pk²·f) and the
-RCD snubber. This closes the loop power stage → magnetics → power stage (owner's request A1).
+RCD snubber. This closes the loop power stage → magnetics → power stage (maintainer's request A1).
 
 ## 3. Hand-over to the transformer design
 Per winding: turns, RMS current, peak current, frequency, voltage; for the primary also Lp and the peak
@@ -45,7 +45,7 @@ flux requirement: "primary + N secondaries", all with the same wire and height m
 ## 4. Checks
 - Energy balance and hand checks in the tests of `opd-core::flyback`.
 
-## 5. Decisions (owner, 2026-10-21)
+## 5. Decisions (maintainer, 2026-10-21)
 1. Ideal coupling with equal current shapes for S1, leakage-based sharing later: **yes**; leakage to be
    estimated from the magnetics geometry afterwards (§2a).
 2. Main (regulated) output: **user-selected**.

@@ -157,7 +157,7 @@ impl App {
         let p_in_full = self.input_power(spec.vin_min, 1.0);
         let r = caps::evaluate(&spec, &self.caps, &op, p_in);
         let lib = self.db.as_ref().and_then(|d| d.borrow().capacitors().ok()).unwrap_or_default();
-        // Schematic of the banks (owner's review K1), collapsible.
+        // Schematic of the banks (maintainer's review K1), collapsible.
         egui::CollapsingHeader::new("Schematic").id_salt("caps-schematic").default_open(true).show(ui, |ui| {
             let part = |prefix: &str, i: usize, p: &CapPart, res: Option<&caps::PartResult>| crate::schematic::CapLabel {
                 label: format!("{prefix}{}: {}× {}", i + 1, p.count, eng(p.c, "F")),

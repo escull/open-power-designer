@@ -1,6 +1,6 @@
 # SEPIC: power stage (slice 6, step 2)
 
-Code: `opd-core::sepic` (model). Built 2026-11-03. Own model. Owner's choice 2026-11-02: SEPIC first (Cuk and Zeta later),
+Code: `opd-core::sepic` (model). Built 2026-11-03. Own model. Maintainer's choice 2026-11-02: SEPIC first (Cuk and Zeta later),
 coupled and separate inductors.
 
 ## 1. What it does

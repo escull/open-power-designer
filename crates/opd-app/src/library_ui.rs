@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The component library window (owner's review 2026-10-24: "a helper app or tab for the user"): browse, search,
+//! The component library window (maintainer's review 2026-10-24: "a helper app or tab for the user"): browse, search,
 //! edit, add and delete cores, materials, wires, FETs, diodes, capacitors, inductors, powder materials and toroids in
 //! the SQLite library
 //! (`opd-db`, `components.rs`), and import a FET table. Values are shown in engineering units and stored in SI;

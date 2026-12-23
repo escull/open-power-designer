@@ -1,6 +1,6 @@
 # Design note: flyback switching step (slice S1, tab 4 "Switching")
 
-Status: started 2026-10-22, owner to review.
+Status: started 2026-10-22, maintainer to review.
 Code: `opd-core/src/switching.rs` (model), `opd-core/src/library.rs` (FET import), GUI tab 4.
 
 ## 1. Modelling choices

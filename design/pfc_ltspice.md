@@ -34,7 +34,8 @@ PGND is tied to earth only through R_BLEED (10 MΩ) and the bridge, so it swings
 - L9 Start values: bus at V_out, V_ea and the voltage amplifier's capacitor at the starting load's value, the current
   amplifier at 0.9·V_m; the first line cycle is a start-up transient (measure from the second).
 - L10 No FRA: the loops are slow (voltage) or modulated by the line (current); tab 7's Bode plots are the reference.
-- L11 Open loop: `.tran 0 {tstop} 0 {dtmax}` with dtmax = 10 n. LTspice's own step (no limit) under-resolves the 27 ns
+
+- L11 Open loop: `.tran 0 {tstop} 0 {dtmax}` with dtmax = 10 n. LTspice's own step (no limit) under-resolves the 27 ns
   switching edges and invents high-frequency content: 20-40 dB too much differential level above 150 kHz. Traced
   2026-10-31 (runs on the two-stage 90 V sheet, 27 ms, last 5 ms, same FFT as below; baseline = no limit): `.options`
   compression off: no change; C_PAR to 1 fF: CM vanishes, DM unchanged (so not the common-mode path); max step 10 ns and 5 ns:
@@ -42,7 +43,7 @@ PGND is tied to earth only through R_BLEED (10 MΩ) and the bridge, so it swings
 
 ## Checks (2026-10-31, LTspice 26.0.2, default test design 90-265 V, 400 V, 600 W, 65 kHz, filter 330 µH + 39 mH)
 Open loop at 90 V, 2 cycles, second cycle: see L8.
-Closed loop at 90 V (load 50 % → 100 % at 60 ms, back at 120 ms, 0.56 s, 647 s run time on the owner's machine): bus 400.0 V
+Closed loop at 90 V (load 50 % → 100 % at 60 ms, back at 120 ms, 0.56 s, 647 s run time on the maintainer's machine): bus 400.0 V
 at 50 % (V_ea 2.10 V); after the step a dip to 343 V (−14 %), full-load segment P_in 598 W, I_line 6.65 A RMS, PF 0.999,
 V_ea 3.96 V; after the step down an overshoot to 431 V (+8 %); at the end 401.3 V, V_ea 2.10 V. The slow voltage loop (THD3
 budget, tab 7) makes the large excursions: real controllers add fast over- and under-voltage comparators (not modelled).

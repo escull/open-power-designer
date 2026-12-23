@@ -322,7 +322,7 @@ pub fn suggest_wire_insulated(w_turns: u32, strands: u32, ins: Insulation, coat:
     best.map(|(d, _)| d).or(thinnest).unwrap_or(5e-5)
 }
 
-/// Wire insulation (owner's review 2026-10-24, M4): enamelled magnet wire (outer diameter of grade 2 wire, [`wire_outer`]), or
+/// Wire insulation (maintainer's review 2026-10-24, M4): enamelled magnet wire (outer diameter of grade 2 wire, [`wire_outer`]), or
 /// a wire whose outer diameter is the bare diameter plus its `coat`: triple-insulated (TIW, reinforced insulation on
 /// its own, so no margin tape) or fully insulated (FIW).
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -332,7 +332,7 @@ pub enum Insulation {
     Enamelled,
     Tiw,
     Fiw,
-    /// Litz: `strands` enamelled strands of diameter `d` twisted into one bundle per turn (owner's review M3).
+    /// Litz: `strands` enamelled strands of diameter `d` twisted into one bundle per turn (maintainer's review M3).
     Litz,
 }
 
@@ -454,7 +454,7 @@ pub struct Build {
 }
 
 /// Default smallest practical gap (m, GUESS): below about 0.05 mm the grinding tolerance and the core halves'
-/// contact make Lp uncertain (owner's review 2026-10-24: 0.01-0.03 mm suggested at a 100 mT flux limit).
+/// contact make Lp uncertain (maintainer's review 2026-10-24: 0.01-0.03 mm suggested at a 100 mT flux limit).
 pub const DEFAULT_MIN_GAP: f64 = 0.05e-3;
 
 /// Bulge allowance on the build height.
@@ -472,11 +472,11 @@ pub fn default_bpk_max(material: &Material, ambient: f64, rise_max: f64) -> f64 
 /// Share of the allowed loss (allowed rise / Rth) the core may take in [`bpk_limit`]; the rest is for the copper.
 pub const CORE_LOSS_SHARE: f64 = 0.5;
 
-/// Default core-loss budget as a share of the secondary power (owner's review 2026-10-24: 5 % gives ~100 mT on
-/// the owner's 2 W EFD25 / 3C94 / 200 kHz aux flyback, the low end of the 100-150 mT used in practice).
+/// Default core-loss budget as a share of the secondary power (maintainer's review 2026-10-24: 5 % gives ~100 mT on
+/// the maintainer's 2 W EFD25 / 3C94 / 200 kHz aux flyback, the low end of the 100-150 mT used in practice).
 pub const CORE_LOSS_OF_POWER: f64 = 0.05;
 
-/// The peak-flux limits for choosing the turns (owner's review 2026-10-24: 80 % of Bsat alone gave ~250 mT, far
+/// The peak-flux limits for choosing the turns (maintainer's review 2026-10-24: 80 % of Bsat alone gave ~250 mT, far
 /// above the 100-150 mT used in practice at 100-200 kHz, where core loss is the limit).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BpkLimit {
@@ -621,7 +621,7 @@ pub fn suggest(spec: &Spec, target: &Design, build: &Build) -> Suggestion {
     // A practical gap: more primary turns (lower flux, larger gap for the same Lp) until it reaches the minimum,
     // at most twice the turns; the check flags what is left. No gap at all (`None`) is not helped by more turns.
     // Once turns are added, keep going to the first count whose whole-turn outputs are all within the voltage
-    // limit (owner's EFD25 design: 61 turns gave the 12 V rails 7 % low, 62 does not).
+    // limit (maintainer's EFD25 design: 61 turns gave the 12 V rails 7 % low, 62 does not).
     let mut gap = gap_for(&build.core, build.material.mu_i, n1, target.lp);
     let n_flux = n1;
     let vout_ok = |n1: u32, ns: &[u32]| {
@@ -1020,7 +1020,7 @@ pub fn evaluate(build: &Build, spec: &Spec, op: &OperatingPoint) -> Result {
 
 /// Short-circuit leakage between windings `a` and `b` (0 = primary, k = output k − 1), referred to the primary (H):
 /// winding `a` carries N1 ampere-turns per primary ampere, `b` returns them, the others carry nothing. Same
-/// integral as [`leakage`] (owner's review 2026-10-24: each secondary's own leakage, for cross-regulation).
+/// integral as [`leakage`] (maintainer's review 2026-10-24: each secondary's own leakage, for cross-regulation).
 pub fn pair_leakage(build: &Build, spec: &Spec, a: usize, b: usize) -> Option<f64> {
     let breadth = build.breadth();
     let wires: Vec<&Wire> = build.windings().collect();

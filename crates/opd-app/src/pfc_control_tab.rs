@@ -85,7 +85,7 @@ impl App {
         Stage::new(&self.pfc_spec(), self.pfc.l, &self.pfc_caps_models(), self.pfc.req.vmin_holdup)
     }
 
-    /// The loop parts in use: the owner's, or the suggestion.
+    /// The loop parts in use: the maintainer's, or the suggestion.
     pub(crate) fn pfc_ctl_build(&self) -> Build {
         self.pfc_ctl.build.clone().unwrap_or_else(|| self.pfc_ctl_suggestion().build)
     }
@@ -94,7 +94,7 @@ impl App {
         crate::memo::fingerprint(&(self.pfc_spec(), self.pfc.l, self.pfc_caps_models(), self.pfc.req.vmin_holdup, &self.pfc_ctl.build, self.pfc_ctl.follow, self.pfc_emi_build()))
     }
 
-    /// The suggestion for the stage as it stands (the owner's fixed settings kept), cached.
+    /// The suggestion for the stage as it stands (the maintainer's fixed settings kept), cached.
     fn pfc_ctl_suggestion(&self) -> pc::Suggestion {
         self.memo.get("pfc_ctl_suggestion", self.pfc_ctl_key(), || {
             let base = self.pfc_ctl.build.clone().unwrap_or_else(|| Build::new(self.pfc.req.vout));

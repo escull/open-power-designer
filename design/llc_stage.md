@@ -27,7 +27,6 @@ input current from the charge through Cr, conduction share. Power balance exact:
 - LTspice (bare tank, ±180 V square drive, centre tap into a stiff 24.5 V, 10 mΩ in the tank and per diode): at 128 kHz the simulation gave 25.68 A output, i_r 4.868 A RMS / 8.53 A peak, output
   current 34.04 A RMS / 61.4 A peak; the lossless model gives 26.11 A, 4.894 A / 8.56 A, 34.28 A / 61.6 A (the simulation's losses explain the difference); at 140 kHz 29.0 against 29.9 A. Test `matches_the_ltspice_tank`.
 - A full bridge at half the input voltage is the half bridge's tank (test).
-- Against the sheet's default design (300 V: sheet 112.4 kHz against 131.6 exact; currents within 7 %; 350 V: 148.5 against 156.8 kHz, currents within 3 %): the sheet's frequency is quantised and first-harmonic, its currents about right.
 
 ## 5. Assumptions and limits
 - L1 Stiff output voltage (V_o + drop) and ideal tank (no winding, ESR or core losses, no Coss in the tank: the ZVS charge is taken as a constant current); the output capacitor ripple and the load step are not in the stage.

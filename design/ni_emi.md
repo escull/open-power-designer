@@ -2,7 +2,7 @@
 
 Code: `opd-core::ni_emi` (sources, standards, suggestion, checks), shared transfer functions in `opd-core::emi` (now
 with the LISN inductance as a parameter: `z_lisn_l`, `dm_transfer_l`, `cm_transfer_l`, `z_filter_out_l`; the flyback
-calls them with 50 µH, unchanged), `opd-app::ni_emi_tab` (tab). Built 2026-10-25 (slice 2, part 4). Owner's choice:
+calls them with 50 µH, unchanged), `opd-app::ni_emi_tab` (tab). Built 2026-10-25 (slice 2, part 4). Maintainer's choice:
 CISPR 32 and CISPR 25, selectable.
 
 ## 1. Circuit
@@ -80,7 +80,7 @@ At Vin min and max, full load: any harmonic's total above the average limit; the
 | E8 | Starting filter: CISPR 32 class B, 6 dB margin, 1 µF / 10 mΩ line-side capacitor, 20 mΩ DM inductor resistance, 5 pF switch node to chassis, no Y capacitors. | GUESS (placeholders) | The DM inductance needed scales with 1/C_line: a larger line-side capacitor gives a smaller inductor. |
 | E9 | Y capacitors 4.7 nF each when common mode needs them. | GUESS (common value) | DC systems often have no chassis connection: then C_par and the Y capacitors are 0 and common mode drops out. |
 | E10 | Not modelled: radiated emissions, the source's own impedance (the LISN replaces it), harmonics above the standard's top frequency, the CISPR 25 current-probe method. | stated limitation | — |
-| E11 | Filter "None" (added 2026-10-25, owner's buck run E3: some designs need no filter): every filter part is taken as 0 (line capacitor, inductors, Y capacitors, damping) while the values stay stored; the switch node's capacitance stays (a parasitic). The spectrum, the Middlebrook check (LISN + input bank), the BOM, the report and the LTspice files use the input bank alone; the suggestion is still computed for a fitted filter and shown. | stated choice | The LISN's 50 µH (5 µH) and the input bank then form the only input resonance: the Middlebrook check still applies to it. |
+| E11 | Filter "None" (added 2026-10-25, maintainer's buck run E3: some designs need no filter): every filter part is taken as 0 (line capacitor, inductors, Y capacitors, damping) while the values stay stored; the switch node's capacitance stays (a parasitic). The spectrum, the Middlebrook check (LISN + input bank), the BOM, the report and the LTspice files use the input bank alone; the suggestion is still computed for a fitted filter and shown. | stated choice | The LISN's 50 µH (5 µH) and the input bank then form the only input resonance: the Middlebrook check still applies to it. |
 | E12 | Damping optimum (changed 2026-11-04): R0 uses the DM inductor plus the two LISN inductors (50 µH each for CISPR 32, 5 µH for CISPR 25), because the Middlebrook check (`interaction`) sees them in series with the input bank; with the DM inductor alone (the earlier rule) the low-voltage SEPIC start design got R_d 0.48 Ω and a peak of 3.4 Ω against R_in 1.8 Ω. The ladder now goes to n = 32 (a bulk capacitor of 32 x the bank, e.g. an electrolytic whose ESR is the damping resistor). Test `low_input_resistance_is_damped`. A damping capacitor this large is a real part: look at its size and ripple rating. |
 
 ## 8. Hand check (buck 18–36 V → 12 V / 4 A, 300 kHz, CISPR 32 class B, Vin 36 V full load)

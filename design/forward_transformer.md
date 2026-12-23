@@ -1,7 +1,7 @@
 # Forward transformer and output inductor (tab 3, slice 3)
 
 Code: `opd-core::fwd_transformer` (model), `opd-app::xfmr_fwd_tab` (tab 3: the transformer on top, the output
-inductor below). Built 2026-10-25 (slice 3, step 3). Owner's choices 2026-10-25: two sections on tab 3, the output
+inductor below). Built 2026-10-25 (slice 3, step 3). Maintainer's choices 2026-10-25: two sections on tab 3, the output
 inductor with the buck family's three choices (ferrite core, powder toroid, off-the-shelf part); reset ratio
 selectable (tab 2). Power stage: `design/forward_stage.md` (F1-F10). Parts reused from the flyback transformer
 (`design/flyback_transformer.md`): core / material library, core-loss fit with the eddy term, wires with layers, FR

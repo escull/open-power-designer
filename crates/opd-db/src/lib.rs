@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Component library in one SQLite file (owner's review 2026-10-24, items X2, M4, M5, S1, K3): cores, materials
+//! Component library in one SQLite file (maintainer's review 2026-10-24, items X2, M4, M5, S1, K3): cores, materials
 //! (with their loss fits and resistivity bands), wires (enamelled, triple-insulated, fully insulated, litz), FETs,
 //! diodes and capacitors. SQLite rather than CSV so the file cannot be broken by hand editing; the app edits it.
 //! Everything is in SI units. Every row records where it came from (`source`): an import ("core data import", "FET

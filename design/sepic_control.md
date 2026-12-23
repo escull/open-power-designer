@@ -44,4 +44,4 @@ Found by the LTspice export of the default 9 V in, 12 V / 1.5 A, 100 kHz design 
 
 Done 2026-11-04: K11 (`Plant::complex_poles` / `weak_pole` / `esr_for_damping`, `Problem::ResonanceUnstable`, shown in tab 7 and the report); test `c1_resonance_is_unstable_in_peak_current_mode` reproduces the LTspice case (2.68 kHz, ζ −0.04, ESR for ζ 0.05 between 0.3 and 1 Ω; 1 Ω gives ζ about 0.11). The start design (6–15 V, 300 kHz) is flagged too (ζ −0.09 at 6 V, full load). Remedy built the same day: a damper across C1 (`design/sepic_damper.md`), suggested by tab 7, owned by tab 2, in the budget, BOM and LTspice export; checked in LTspice (the loop then settles).
 
-Decided (the same day, by default; the owner may overrule): the remedy is the damper branch across C1; a high-ESR C1 or voltage mode (K9) remain the alternatives the tab 7 message names.
+Decided (the same day, by default; the maintainer may overrule): the remedy is the damper branch across C1; a high-ESR C1 or voltage mode (K9) remain the alternatives the tab 7 message names.

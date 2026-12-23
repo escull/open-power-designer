@@ -66,7 +66,7 @@ pub struct CapPart {
     pub i_rms_max: f64,
 }
 
-/// DC-bias behaviour of a part's capacitance (owner 2026-11-14: a choice per part).
+/// DC-bias behaviour of a part's capacitance (maintainer 2026-11-14: a choice per part).
 ///
 /// `Off`: the capacitance box already is the working value (for example typed from the datasheet's DC-bias curve).
 /// The curves are generic and GUESSES, not data for any part: with `r` = DC voltage / rated voltage the capacitance is

@@ -81,12 +81,12 @@ it does **not** mean the design is validated. The limits below are what the chec
 - CCM only: DCM near the line zero crossings, CrCM, start-up, inrush and the swinging-inductor mode are not modelled or are parked (D10).
 - Line-current distortion from the current loop's finite gain is estimated on tab 7 (D15); the EN 61000-3-2 harmonics themselves are not computed.
 - A default design needs the loop suggestions together with the filter (D16: the film capacitor is raised until the filter check and the distortion check both pass) and, on the example parts, a heatsink for the FET and a second bus capacitor.
-- No reference-sheet golden cases. LTspice on the final design (24 Nov, **checked**, 85 V, 300 W, open loop, 3 line cycles): PF 0.9997, line current 3.67 A rms, inductor peak 5.41 A (1.8 % under the app), efficiency 95.5 % against the app's 93.6 % (the sheet's diode has no recovery and the fitted VDMOS switches faster than the app's model: the 6.5 W is in the switching rows; **consistent, not proven which side is right**). Not run: the closed loop (0.56 s of simulated time), 265 V, start-up.
+- No published reference design to compare with. LTspice on the final design (24 Nov, **checked**, 85 V, 300 W, open loop, 3 line cycles): PF 0.9997, line current 3.67 A rms, inductor peak 5.41 A (1.8 % under the app), efficiency 95.5 % against the app's 93.6 % (the sheet's diode has no recovery and the fitted VDMOS switches faster than the app's model: the 6.5 W is in the switching rows; **consistent, not proven which side is right**). Not run: the closed loop (0.56 s of simulated time), 265 V, start-up.
 - Swinging-inductor tab and the PFC switching tab have no amber margin colour.
 
 ## SEPIC, Ćuk, Zeta (`sepic_*`, `cuk_zeta_*`)
 
-- Hand-checked by the agent, **not yet reviewed on screen by the owner**.
+- Hand-checked by the agent, **not yet reviewed on screen by the maintainer**.
 - DCM corners in LTspice (25 Nov, open loop, **checked**): at 10 % load the duty, currents and input power agree to under 1 % at 36 V and 60 V; at 3 % load and 60 V (on-time 600 ns) the sheet's switch edges make the effective on-time about 5 % longer, so the converter delivers about 13 % more energy than the app's duty gives (output 6 % high open loop). Closed-loop DCM and the coupled-inductor variant are not run.
 - The coupled-inductor variant is built but not exercised in a walk-through; DCM corners are not in LTspice; the RHP-zero formula is not reproduced in closed form for the Ćuk and Zeta (the Zeta uses the Ćuk's number: a Zeta-specific plant was not checked).
 - Load-step estimate on tab 7 is a rule, not a model (**needs a design decision**); the Ćuk's crossover is limited to RHP zero / 5 (about 1 kHz at 36 V), which is a property of the topology.

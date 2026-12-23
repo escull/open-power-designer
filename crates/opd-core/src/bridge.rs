@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Hard-switched isolated bridges (slice 5, owner's choice 2026-11-01): push-pull, half bridge and full bridge, each
+//! Hard-switched isolated bridges (slice 5, maintainer's choice 2026-11-01): push-pull, half bridge and full bridge, each
 //! with a centre-tapped full-wave, a full-bridge-rectifier or a current-doubler secondary, one output. From our spec of
 //! Push-pull, half and full bridge. Additions to the textbook model are listed in
 //! `design/bridge_stage.md` (assumptions B1-B14).

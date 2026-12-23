@@ -153,7 +153,7 @@ pub(crate) fn core_note(found: Option<&mag::CoreFit>, sizes: usize, family: &str
 }
 
 /// Show the result line of a core search: a failed search ("No ... passes every check") in red so it cannot be taken for
-/// a button that does nothing (owner 2026-11-15), the rest in the quiet style.
+/// a button that does nothing (maintainer 2026-11-15), the rest in the quiet style.
 pub(crate) fn show_note(ui: &mut egui::Ui, note: &str) {
     if note.starts_with("No ") {
         ui.colored_label(egui::Color32::RED, note);

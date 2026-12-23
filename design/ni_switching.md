@@ -1,7 +1,7 @@
 # Switching step for the buck / boost family (tab 4)
 
 Code: `opd-core::ni_switching` (model), `opd-app::ni_switching_tab` (tab). Built 2026-10-25 (slice 2, part 4).
-Owner's scope choice: main FET + rectifier (diode or synchronous FET). Gate-drive and snubber extras later.
+Maintainer's scope choice: main FET + rectifier (diode or synchronous FET). Gate-drive and snubber extras later.
 
 ## What it covers
 

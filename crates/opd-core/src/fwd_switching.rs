@@ -2,7 +2,7 @@
 //! Switching step of the forward family (slice 3, tab 4): the main switch (two of them in the two-switch stage) with
 //! the gate-charge model (`switching::gate_times`); the reset part, the reset diode(s) or the active clamp's clamp
 //! switch; and the two output rectifiers, the rectifier (in series with the secondary) and the freewheeling one, each a
-//! diode or a synchronous FET (owner's choice 2026-10-25), with the output rectifiers' loss model
+//! diode or a synchronous FET (maintainer's choice 2026-10-25), with the output rectifiers' loss model
 //! (`rectifier::diode_loss_at` / `sync_loss_at`). Design note `design/forward_switching.md` (assumptions W1-W12).
 //! SI units.
 //!

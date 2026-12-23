@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Switching step of the bridge family (slice 5, tab 4): the main FETs (two in the push-pull and the half bridge, four in the
 //! full bridge, all the same part) with the gate-charge model (`switching::gate_times`), the push-pull's leakage-spike clamp
-//! (owner's choice 2026-11-01: an RC / RCD clamp part with its loss), and the secondary rectifier diodes, each a diode or a
+//! (maintainer's choice 2026-11-01: an RC / RCD clamp part with its loss), and the secondary rectifier diodes, each a diode or a
 //! synchronous FET (`rectifier::diode_loss_at` / `sync_loss_at`'s models). Design note `design/bridge_switching.md` (assumptions
 //! Y1-Y11). SI units.
 //!

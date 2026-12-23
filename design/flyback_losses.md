@@ -1,6 +1,6 @@
 # Design note: losses and thermal (tab 6 "Losses & thermal")
 
-Status: built 2026-10-22, owner to review. A whole-converter budget. Code: `opd-core/src/budget.rs` (model), `opd-app/src/losses_tab.rs` (tab 6).
+Status: built 2026-10-22, maintainer to review. A whole-converter budget. Code: `opd-core/src/budget.rs` (model), `opd-app/src/losses_tab.rs` (tab 6).
 
 ## 1. What is collected (at the slider's operating point, as-built power stage)
 | Part | Items | From |
@@ -53,7 +53,7 @@ rectifiers 2.80 W, gate drive 24 mW), η = 83.9 %. η rises to ≈ 88 % at high 
 peaks near 87 % at about a third of full load. Problems: FET T_j 129 °C (limit 125 °C, 30 K/W) and the
 transformer 1 K over its allowed rise.
 
-## Thermal paths (2026-10-24, owner's review T1 / T2; `budget::Path`, `budget::Mount`)
+## Thermal paths (2026-10-24, maintainer's review T1 / T2; `budget::Path`, `budget::Mount`)
 Each semiconductor (the main FET, every output rectifier on its own) has a mount: free air (junction to
 ambient), heatsink (junction to case + case to sink + sink to ambient) or cold wall (junction to case + case to
 sink, to a wall at its own temperature), and its junction limit. Tab 6 shows loss, junction and case temperature

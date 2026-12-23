@@ -1,6 +1,6 @@
 # Design note: LTspice export (F30, tab 9)
 
-Status: built 2026-10-23, owner to review. Owner's choices (2026-10-23): .asc files; open loop **and**
+Status: built 2026-10-23, maintainer to review. Maintainer's choices (2026-10-23): .asc files; open loop **and**
 closed loop; LTspice generic elements with commented `.lib` slots for vendor models; all four extras
 (loop gain by FRA, LISN + FFT, AC line + bridge + bulk, load step); linear coupled-inductor transformer.
 Code: `opd-core/src/ltspice.rs` (values and schematics), tab 9 button "Write LTspice files"
@@ -21,7 +21,7 @@ Shared parameters at the top of the directives: `fsw, ac, vin, vac, fline, vbr, 
 `duty`; closed loop `step, tset, tstep`). `ac=0`: a DC source of vin + vbr (so the bulk sits at about vin);
 `ac=1`: the line `vac` at `fline` starting at its peak, 3 line cycles (closed loop: after `tset`).
 
-Optional `.save` (owner's request 2026-10-23), written as a comment: made a directive, LTspice keeps only
+Optional `.save` (maintainer's request 2026-10-23), written as a comment: made a directive, LTspice keeps only
 the key signals (bus, PGND, drain, gate, sense, LISN, clamp, primary and FET currents, bulk current, each
 output's voltage, winding node and rectifier current; closed loop also COMP, latch, threshold, TL431,
 FB, LED and step currents), so nothing else can be plotted after the run. Default example: open loop
@@ -69,7 +69,7 @@ SPICE ground `0` is **earth**; the primary return is **PGND** (plot primary node
 - Start values (`.ic`): outputs at Vout, bulk at its DC level, COMP for the peak current at the start load,
   TL431 cathode for the LED current that holds COMP there, REF at 2.495 V.
 - tset = max(5/fc, 300 periods). (Until 2026-10-24 also 2 output time constants up to 3000 periods: on the
-  owner's aux flyback, 10-100 mA rails with the default 950 µF banks, that made a 90 ms, 18 000-period run and a
+  maintainer's aux flyback, 10-100 mA rails with the default 950 µF banks, that made a 90 ms, 18 000-period run and a
   3 GB waveform file; the outputs start at their expected voltages, so the loop speed sets the settling.)
 
 ## 3. FET model fit (GUESS, from the tab 4 datasheet values)
@@ -183,7 +183,7 @@ bridge with an earthed neutral). Line power 68.3 W (the converter about 67 W aft
 
 CONSISTENT (the LISN inductance softens the charging peaks). Run time 48 s.
 
-### 5.3 Feedback modes (2026-10-24, owner's review C1)
+### 5.3 Feedback modes (2026-10-24, maintainer's review C1)
 Error-amplifier modes (tab 7 "Feedback"): the TL431, LED and optocoupler are replaced by a behavioural error
 amplifier `B_EA` (V = limit(1e4·(V_ref − V(EAN)), 0, 5 V), GUESS) with the same type II network from its output
 EAO to the inverting input EAN; `B_COMP` (take-over, on PGND) or `B_ISO` (secondary side, ideal isolator)
@@ -210,8 +210,8 @@ as built (12 V regulated).
 - No auxiliary (controller supply) winding, no start-up circuit, no soft start: the closed loop starts from
   the `.ic` values.
 
-## 7. Schematic drawing (owner's request 2026-10-23; built in the generator, step 8)
-The first export joins pins by net labels in a grid of parts: it simulates but the owner finds it
+## 7. Schematic drawing (maintainer's request 2026-10-23; built in the generator, step 8)
+The first export joins pins by net labels in a grid of parts: it simulates but the maintainer finds it
 unreadable. Goal: textbook drawings with real wires, net labels only for long jumps (controller → gate,
 feedback → optocoupler). Learned on small hand-made files (`design/ltspice_layout/`, each checked with
 LTspice's netlist and a screenshot):
@@ -262,7 +262,7 @@ networks). Checked: the LTspice netlists of the test example are the same circui
 drawing (51 and 73 parts, compared part by part), so the results of §5 stand; the real design's
 closed-loop file simulates (OUT1 about 12 V through the load step, 33 s with `.save`).
 
-Text (2026-10-25, owner's buck run U3): every drawing test also runs `text_overlaps` (design/ni_ltspice.md T11;
+Text (2026-10-25, maintainer's buck run U3): every drawing test also runs `text_overlaps` (design/ni_ltspice.md T11;
 none allowed), and `every_mode_reads_clearly` covers opto / take-over / secondary feedback with 1-3 outputs.
 Moved for it: R_CMD / L_CMD labels above the damping branch, R_ACP's labels 16 up (clear of DRAIN), R_ACS
 labels below and L_ACS (now 32 lower) labels above their pair, C_COMP 64 left (room for TLC / EAC), the

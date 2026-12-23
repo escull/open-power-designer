@@ -109,7 +109,7 @@ fn main() -> eframe::Result {
         .unwrap_or([1180.0, 620.0]);
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size(size).with_title("Open Power Designer"),
-        // OpenGL: the default wgpu start-up hung on the owner's machine (see Cargo.toml).
+        // OpenGL: the default wgpu start-up hung on the maintainer's machine (see Cargo.toml).
         renderer: eframe::Renderer::Glow,
         ..Default::default()
     };
@@ -124,7 +124,7 @@ fn main() -> eframe::Result {
         "Open Power Designer",
         options,
         Box::new(move |cc| {
-            // Table stripes: egui's default is "visible, but barely so"; the owner asked for readable rows.
+            // Table stripes: egui's default is "visible, but barely so"; the maintainer asked for readable rows.
             cc.egui_ctx.set_theme(load_theme());
             cc.egui_ctx.style_mut_of(egui::Theme::Light, |s| s.visuals.faint_bg_color = egui::Color32::from_rgb(226, 233, 243));
             cc.egui_ctx.style_mut_of(egui::Theme::Dark, |s| s.visuals.faint_bg_color = egui::Color32::from_rgb(40, 47, 58));
@@ -413,7 +413,7 @@ impl Magnetics {
             min_gap: mag::DEFAULT_MIN_GAP,
             primary: wire,
             secondaries: vec![wire; n_outputs],
-            // Split by default (owner's choice 2026-10-22): a third of the leakage on the default design.
+            // Split by default (maintainer's choice 2026-10-22): a third of the leakage on the default design.
             split: true,
         };
         Some(Self { family: build.core.family.clone(), lib, build, follow: true, settle: Default::default(), bpk_auto: true, core_of_power: mag::CORE_LOSS_OF_POWER, core_note: String::new(), margin_pct: 0.0, all_families: false, max_strands: 1, litz: false })
@@ -523,7 +523,7 @@ pub(crate) fn db_text(gain: f64) -> String {
 }
 
 /// Engineering notation with an SI prefix: 0.0123 A → "12.3 mA".
-/// The colour theme the owner picked (View > Theme), kept in `settings.txt` next to the projects. Light by default.
+/// The colour theme the maintainer picked (View > Theme), kept in `settings.txt` next to the projects. Light by default.
 fn settings_file() -> PathBuf {
     paths::root().join("settings.txt")
 }
@@ -581,7 +581,7 @@ fn eng(x: f64, unit: &str) -> String {
 }
 
 /// A number box you click and type into. Dragging is switched off (speed 0): the drag boxes were fiddly
-/// (owner 2026-11-01). Use this instead of `egui::DragValue::new` so every field behaves the same.
+/// (maintainer 2026-11-01). Use this instead of `egui::DragValue::new` so every field behaves the same.
 pub(crate) fn typed<'a, Num: egui::emath::Numeric>(value: &'a mut Num) -> Typed<'a> {
     // Without a drag speed egui shows every decimal: show up to 4, trimmed, at least one for a real number.
     let integral = Num::INTEGRAL;
@@ -596,7 +596,7 @@ pub(crate) fn typed<'a, Num: egui::emath::Numeric>(value: &'a mut Num) -> Typed<
 }
 
 /// The number box made by [`typed`]: a `DragValue` with dragging off that also shows the text cursor,
-/// not egui's resize arrows (owner 2026-11-08: the arrows suggested a drag feature that is gone).
+/// not egui's resize arrows (maintainer 2026-11-08: the arrows suggested a drag feature that is gone).
 pub(crate) struct Typed<'a>(egui::DragValue<'a>);
 
 impl<'a> Typed<'a> {
@@ -1530,7 +1530,7 @@ impl App {
                 row("Build height / available", format!("{:.2} / {:.2} mm", r.height * 1e3, b.core.hw * 1e3));
                 let leak = mag::leakage(b, spec).map_or("–".into(), |l| format!("{} ({:.2} % of Lp)", eng(l, "H"), 100.0 * l / r.lp));
                 row("Leakage (estimate)", leak);
-                // Each winding's own share (star model, primary-referred; owner's review: cross-regulation).
+                // Each winding's own share (star model, primary-referred; maintainer's review: cross-regulation).
                 // Scaled so the primary sees the estimate above with every secondary conducting: the same shares the LTspice
                 // export uses (walk-through 2026-11-10, FLY-09: the unscaled fit gave 1.806 µH for the primary where the
                 // schematic's L_LK read 2.001 µH).
@@ -1610,7 +1610,7 @@ impl App {
             schematic::Part::Diode(k) => format!("D{}", k + 1),
             schematic::Part::OutputCap(k) => format!("C{}", k + 1),
             schematic::Part::Output(k) => {
-                // The regulated output, and where its return is (owner's review P2: a take-over winding shares the primary 0 V).
+                // The regulated output, and where its return is (maintainer's review P2: a take-over winding shares the primary 0 V).
                 let tag = match (k == s.main, self.ctl.build.mode) {
                     (false, _) => "",
                     (true, opd_core::control::Mode::TakeOver) => "\nregulated, primary 0 V",
@@ -1939,7 +1939,7 @@ impl App {
         }
     }
 
-    /// The menu bar (owner 2026-11-08, GEN-01): File with New project, Open, Save, Save as, Library and Exit,
+    /// The menu bar (maintainer 2026-11-08, GEN-01): File with New project, Open, Save, Save as, Library and Exit,
     /// and the usual Ctrl+N / O / S.
     fn menu_bar(&mut self, ui: &mut egui::Ui) {
         use egui::{Key, Modifiers};

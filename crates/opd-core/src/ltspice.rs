@@ -89,7 +89,7 @@ pub struct Export {
     /// themselves are coupled with K = 1.
     pub leakage: f64,
     /// Tab 4's leakage (H): what the primary sees with every secondary conducting. `leakage` is only the
-    /// primary's own share of it when the build gives each secondary a branch (FLY-09, owner 2026-11-08: the
+    /// primary's own share of it when the build gives each secondary a branch (FLY-09, maintainer 2026-11-08: the
     /// schematic's `L_LK` did not match the app's number because this total was not on the drawing).
     pub leakage_total: f64,
     /// Resistor across the primary for the core loss at the operating point (Ω).
@@ -147,7 +147,7 @@ pub fn export(i: &Inputs) -> Export {
         let r = res.as_ref().and_then(|r| r.windings.get(k));
         Winding { l: design.lp / (ratio * ratio), rdc: r.map_or(0.0, |w| w.rdc), rac: r.map_or(0.0, |w| w.rac) }
     };
-    // Leakage per winding (owner's review 2026-10-24: each secondary's own leakage, for cross-regulation).
+    // Leakage per winding (maintainer's review 2026-10-24: each secondary's own leakage, for cross-regulation).
     let total = i.sw.leakage.max(0.0);
     let star = i
         .magnetics
@@ -682,7 +682,7 @@ fn save_line(e: &Export, closed: bool) -> String {
     format!(".save {}", v.join(" "))
 }
 
-/// One-page HTML guide to the two exported files (owner's request 2026-10-24): what is in them, how the
+/// One-page HTML guide to the two exported files (maintainer's request 2026-10-24): what is in them, how the
 /// transformer and parts are modelled with this design's values, what to run and plot, and the limits.
 /// Content follows design/flyback_ltspice.md.
 pub fn help_html(e: &Export, title: &str, open_file: &str, closed_file: &str) -> String {
@@ -799,7 +799,7 @@ pub fn help_html(e: &Export, title: &str, open_file: &str, closed_file: &str) ->
 /// Load resistor (ohm) for an output with no current set.
 const NO_LOAD: f64 = 1e6;
 
-/// Run lengths in switching periods (owner's design run 2026-10-24: lightly loaded outputs with large banks gave
+/// Run lengths in switching periods (maintainer's design run 2026-10-24: lightly loaded outputs with large banks gave
 /// output time constants of 0.1-1 s, so the old "2 time constants up to 3000 periods" settling made a 90 ms,
 /// 18 000-period closed-loop run and a 3 GB waveform file). The outputs start at their expected voltages (.ic),
 /// so the closed loop settles at the loop's speed (5/fc) and the open loop drifts only a little: at least
@@ -1300,7 +1300,7 @@ fn controller_block(s: &mut Sheet, e: &Export, o: P) {
     match c.mode {
         control::Mode::Opto => {}
         // The error amplifier's output EAO is copied to COMP: on PGND (take-over: the controller's own amplifier;
-        // driving COMP directly from B_EA made LTspice about ten times slower, owner's design run 2026-10-24), or
+        // driving COMP directly from B_EA made LTspice about ten times slower, maintainer's design run 2026-10-24), or
         // across the barrier (secondary side: ideal isolator for a pulse transformer / digital isolator).
         control::Mode::TakeOver | control::Mode::Secondary => {
             let (name, value) = if c.mode == control::Mode::TakeOver { ("B_COMP", "V=V(EAO,PGND)") } else { ("B_ISO", "V=V(EAO)") };
@@ -1899,7 +1899,7 @@ SHEET 1 "));
         assert!(e.comp0 > COMP_OFFSET && e.comp0 < V_PULLUP, "COMP {}", e.comp0);
     }
 
-    /// Run length does not grow with the output time constants (owner's seb_PSU: 0.1-1 s of R·C made 18 000 periods).
+    /// Run length does not grow with the output time constants (maintainer's seb_PSU: 0.1-1 s of R·C made 18 000 periods).
     #[test]
     fn run_length_follows_the_loop_not_the_output_rc() {
         let mut e = example();
@@ -1915,7 +1915,7 @@ SHEET 1 "));
         assert!(open_tstop(&e) <= 1000.0 * tsw * (1.0 + 1e-12) && open >= 300.0 * tsw * (1.0 - 1e-12));
     }
 
-    /// An output with no current (owner's design1: a 0 A third rail) used to export R_LOAD = V/(0*load).
+    /// An output with no current (maintainer's design1: a 0 A third rail) used to export R_LOAD = V/(0*load).
     #[test]
     fn zero_current_output_gets_a_bleeder() {
         let e = example_with(vec![
@@ -1953,7 +1953,7 @@ SHEET 1 "));
         }
     }
 
-    /// Every feedback mode with one to three outputs draws without text clashes (owner's buck run U3).
+    /// Every feedback mode with one to three outputs draws without text clashes (maintainer's buck run U3).
     #[test]
     fn every_mode_reads_clearly() {
         let outs = [

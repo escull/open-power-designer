@@ -1,6 +1,6 @@
 # PFC stage (slice 4, step 1): single-phase boost PFC in CCM
 
-`opd-core::pfc`. A textbook model. Owner choices 2026-10-30:
+`opd-core::pfc`. A textbook model. Maintainer choices 2026-10-30:
 CCM first (CrCM later as a variant), single phase, tabs 1-9 + LTspice, stand-alone (the output is the ~400 V bus).
 
 ## Assumptions (for the manual)
@@ -15,7 +15,7 @@ CCM first (CrCM later as a variant), single phase, tabs 1-9 + LTspice, stand-alo
   line power = stage power + Vbridge·mean|i|. Bridge diode currents are line-frequency only (EMI capacitor ripple left out).
 - P5 Suggested L: ripple (peak-to-peak) = the target share of the peak line current at the worst line angle over
   both ends of the line range. With 85-265 V, 300 W, 400 V, 100 kHz, 30 %: 2.07 mH, set by high line (the
-  current is small there, its ripple peaks at v = Vout/2). Sizing at low line only would give a smaller L: owner to
+  current is small there, its ripple peaks at v = Vout/2). Sizing at low line only would give a smaller L: maintainer to
   decide which convention (answered 2026-11-01: both, see P5b).
 - P5b Low-line sizing (tab 1 tick box 'Size the inductance at the lowest line only', `pfc::suggest_l_at`, `PfcReq.size_low_line`):
   the ripple target is held at Vac min alone. Default design: 0.545 mH instead of 2.07 mH, but at 265 V the ripple is then

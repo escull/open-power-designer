@@ -554,7 +554,7 @@ mod tests {
             std::fs::write(std::path::Path::new(&dir).join("ni_open_loop.asc"), opd_core::ltspice_ni::open_loop(&e)).unwrap();
             std::fs::write(std::path::Path::new(&dir).join("ni_closed_loop.asc"), &asc).unwrap();
         }
-        // Tab 8 "None" (owner's buck run E3): no filter parts in the BOM, report or LTspice, the emissions over the
+        // Tab 8 "None" (maintainer's buck run E3): no filter parts in the BOM, report or LTspice, the emissions over the
         // limit say so; the parts' values are kept.
         assert!(bom.iter().any(|b| b.part == "Line-side filter capacitor"));
         let kept = app.ni_emi.build.clone();

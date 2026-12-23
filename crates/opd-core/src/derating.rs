@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The project-wide derating level (owner 2026-11-14: some projects require 80 % or even 60 %).
+//! The project-wide derating level (maintainer 2026-11-14: some projects require 80 % or even 60 %).
 //!
 //! Every Build keeps its own derating boxes (FET V_DS, diode V_RRM, capacitor voltage), so a different level can be
 //! typed on any tab. `set_derating` writes one level into all the boxes of a Build; the application calls it for every

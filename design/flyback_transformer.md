@@ -1,6 +1,6 @@
 # Design note: flyback transformer step (slice S1, tab 3 "Magnetics")
 
-Status: built 2026-10-22, owner to review. Material loss fits, IEC wire sizes, Dowell AC resistance (sources:
+Status: built 2026-10-22, maintainer to review. Material loss fits, IEC wire sizes, Dowell AC resistance (sources:
 `data_sources.md`); power stage from `flyback_multi_output.md`.
 Code: `opd-core/src/magnetics.rs` (model), `opd-core/src/library.rs` (importer), GUI tab 3.
 
@@ -16,7 +16,7 @@ The transformer is designed for what the power stage needs (Lp, peak and RMS cur
 | Winding loss | per winding: Rdc·I_avg² + FR·Rdc·(I_rms² − I_avg²) with the power stage's I_avg, I_rms |
 | Temperature | losses at the *actual* temperature (fixed-point iteration of T = Ta + P·Rth) |
 | Layers | from the wire: turns per layer = ⌊breadth / (d_out·strands)⌋ |
-| Split / sandwiched | option "Split primary" (on by default, owner 2026-10-22): ½ P, the secondaries, ½ P as real sections (each half its own layers, one more insulation layer); FR from each section's place in the field (next row) |
+| Split / sandwiched | option "Split primary" (on by default, maintainer 2026-10-22): ½ P, the secondaries, ½ P as real sections (each half its own layers, one more insulation layer); FR from each section's place in the field (next row) |
 | FR and field position | field ratio r = max(|MMF in|, |MMF out|) / |ΔMMF| per section, in Dowell's formula (below). r = 1 for a lone winding, ½ for a centred secondary, > 1 for a secondary in its neighbours' field (multi-output) |
 | Wire suggestion | the 0.01 mm step with the lowest winding loss at Ta + allowed rise whose layers fit its share of the build height (share ∝ N·I_rms); then the spare height goes, round by round, to the winding whose loss drops most |
 | Copper | 1.724e-8 Ω·m at 20 °C, α = 0.00393 /K  |
@@ -57,12 +57,12 @@ breadth, temperature rise above the allowed rise (or no thermal equilibrium), Lp
 gap (too many turns for the target Lp), no loss fit for the material, frequency outside the fit sets,
 output voltage error > 5 % from integer turns.
 
-B peak limit (owner's review 2026-10-24, `magnetics::bpk_limit`): 80 % of Bsat alone gave ~250 mT, above the
+B peak limit (maintainer's review 2026-10-24, `magnetics::bpk_limit`): 80 % of Bsat alone gave ~250 mT, above the
 100-150 mT used in practice. The suggestion is now the lower of that and a core-loss limit: the peak flux whose
 core loss (hysteresis fit + eddy term, at ambient + allowed rise) equals the budget, the lower of 5 % of the
 output power (tab 3 "Core loss budget", editable) and half the allowed loss (rise / Rth). Core loss follows
 b_ac = (ΔI/I_pk)·B_pk·Amin/(2·Ae) (ΔI/I_pk = 1 in DCM, the largest of Vin min / max in CCM). The box follows the
-suggestion until a value is typed ("Suggest" goes back). On the owner's aux flyback (EFD25/13/9, 3C94,
+suggestion until a value is typed ("Suggest" goes back). On the maintainer's aux flyback (EFD25/13/9, 3C94,
 200 kHz DCM, 2.2 W, ambient 55 °C, rise 40 K): saturation 243 mT, thermal share 0.72 W → 209 mT, 5 % of the power
 (110 mW) → 103 mT (102 mT at 40 and 80 °C). Minimum
 total loss was tried and rejected: the copper loss there is 2-5 mW, so it only says "as many turns as fit";
@@ -73,7 +73,7 @@ primary turns (lower flux, larger gap for the same Lp) until the gap reaches it,
 adds turns it goes on to the first count whose whole-turn outputs are all within 5 %. A typed gap below the minimum
 is flagged. Wires: each winding first gets the height of its thinnest wire, then the rest of the window is shared
 by ampere-turns (a 10 mA rail's share used to fall below one thin layer, fall back to the thinnest wire and
-overfill the window by a few µm). Owner's design (EFD25, 3C94, 200 kHz, ambient 55 °C):
+overfill the window by a few µm). Maintainer's design (EFD25, 3C94, 200 kHz, ambient 55 °C):
 
 | Minimum gap | Turns | Gap | B peak | Core loss | 12 V rails |
 |---|---|---|---|---|---|
@@ -81,13 +81,13 @@ overfill the window by a few µm). Owner's design (EFD25, 3C94, 200 kHz, ambient
 | 0.05 mm | 66 : 11 : 8 : 8 | 0.067 mm | 77 mT | 58 mW | 11.60 V |
 | 0.10 mm | 77 : 12 : 9 : 9 | 0.102 mm | 66 mT | 39 mW | 11.97 V |
 
-Wire insulation (2026-10-24, owner's review M4; `magnetics::Insulation`, `Wire::coat`): each winding is enamelled
+Wire insulation (2026-10-24, maintainer's review M4; `magnetics::Insulation`, `Wire::coat`): each winding is enamelled
 (outer diameter: IEC 60317 grade 2 maximum), TIW or FIW (outer = bare + coat; starting coats GUESS: TIW 0.2 mm,
 FIW 0.06 mm). Layers, build height, the wire suggestion and the leakage use the outer diameter; in the AC resistance
 thicker insulation shows up as fewer turns per layer (more layers, lower porosity). Tab 3's
 insulation table also takes a wire from the component library (bare diameter, coat and strands).
 
-Litz (2026-10-24, owner's review M3; `Insulation::Litz`): `strands` strands of bare diameter d twisted into one
+Litz (2026-10-24, maintainer's review M3; `Insulation::Litz`): `strands` strands of bare diameter d twisted into one
 bundle per turn. Bundle outer diameter 1.155·√n·d_out(d) (GUESS packing) + serving (coat); layers count bundles;
 R_dc from all n strands' copper; FR from the same formula with the bundle as a square stack of strands: d = strand
 diameter, √n strands across, layers × √n deep (Dowell's layered view; the twisting's bundle-level proximity effect
@@ -95,7 +95,7 @@ is left out, so FR is a little optimistic for poorly twisted litz). A library li
 so the bundle matches its catalogue diameter. Test: 100 × 0.1 mm against one 1 mm wire, same R_dc, FR far lower
 at 300 kHz.
 
-Leakage per winding (2026-10-24, owner's review: cross-regulation; `pair_leakage`, `star_leakage`): the pairwise
+Leakage per winding (2026-10-24, maintainer's review: cross-regulation; `pair_leakage`, `star_leakage`): the pairwise
 short-circuit leakage L_ij (winding i drives N1 ampere-turns per primary ampere, j returns them, others open; same
 MMF integral as the total) and a star of one series leakage per winding, L_i + L_j ≈ L_ij, by non-negative least
 squares (unconstrained L_i = (R_i − S)/(n − 2), R_i = Σ_j L_ij, S = Σ R/(2n − 2), exact for three windings). A

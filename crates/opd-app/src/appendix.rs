@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Report appendix: the models and equations behind every tab (owner's review 2026-10-24, item D1: "an appendix
+//! Report appendix: the models and equations behind every tab (maintainer's review 2026-10-24, item D1: "an appendix
 //! is needed to detail the math used"). Plain text equations (Unicode, monospace) so the report pastes into
 //! Word as it is. The source of truth is the design notes (`design/flyback_*.md`); each section names its note.
 

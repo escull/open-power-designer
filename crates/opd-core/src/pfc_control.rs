@@ -41,7 +41,7 @@ pub struct VoltageAmp {
     pub c_p: f64,
 }
 
-/// Everything the owner can set on tab 7.
+/// Everything the maintainer can set on tab 7.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Build {
@@ -308,7 +308,7 @@ pub const FCV_RANGE: (f64, f64) = (2.0, 20.0);
 /// Suggestion: parts for the targets below. `thd_aim` is the share of `thd_max` aimed at.
 const THD_AIM: f64 = 0.8;
 
-/// What [`suggest`] returns: a full build (the owner's fixed settings kept) and the targets it used.
+/// What [`suggest`] returns: a full build (the maintainer's fixed settings kept) and the targets it used.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Suggestion {
     pub build: Build,

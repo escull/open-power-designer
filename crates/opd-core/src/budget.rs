@@ -10,7 +10,7 @@ use crate::magnetics as mag;
 use crate::rectifier as rect;
 use crate::switching as sw;
 
-/// How a semiconductor is cooled (owner's review 2026-10-24, T1).
+/// How a semiconductor is cooled (maintainer's review 2026-10-24, T1).
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mount {

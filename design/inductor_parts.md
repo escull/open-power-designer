@@ -1,6 +1,6 @@
 # Off-the-shelf inductors (tab 3, "Use a part")
 
-Owner's request 2026-10-24: besides designing an inductor on a ferrite core, pick a ready-made part. Code:
+Maintainer's request 2026-10-24: besides designing an inductor on a ferrite core, pick a ready-made part. Code:
 `opd-core::inductor_part` (model), `opd-core::library` (CSV), `opd-db` table `inductors`, `opd-app`
 `inductor_part_tab.rs` (tab 3) and the Library window's Inductors table.
 

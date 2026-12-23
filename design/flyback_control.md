@@ -53,7 +53,7 @@ TL431 with ideal gain: its cathode follows −Z_f/R_FBT·v_out, Z_f = (R_COMP + 
 LED headroom: the optocoupler must pull COMP through its range (v_comp) with the LED fully on:
 R_D ≤ CTR·R_pull·(V_LED supply − V_F,LED − 2.5 V)/v_comp (2.5 V: TL431 minimum cathode voltage).
 
-### 3.1 Feedback modes (owner's review 2026-10-24, item C1; `control::Mode`)
+### 3.1 Feedback modes (maintainer's review 2026-10-24, item C1; `control::Mode`)
 | Mode | Compensator COMP / Vout | Reference | Regulated output |
 |---|---|---|---|
 | Optocoupler + TL431 | as above | TL431 2.495 V | main output, isolated |
@@ -73,7 +73,7 @@ voltage as the other outputs per turn), cross-regulation.
    E24 rounded down. (The sense resistor's loss Rs·I_rms² is now in the tab 6 budget, under "Current
    sense", and in the fed-back losses.)
 3. Divider: the E96 pair (R_FBB 5-20 kΩ, R_FBT) whose setpoint V_ref·(1 + R_FBT/R_FBB) is closest to Vout
-   (2026-10-24; before, R_FBB stayed 10 kΩ and R_FBT alone was rounded: the owner's 16 V rail regulated at
+   (2026-10-24; before, R_FBB stayed 10 kΩ and R_FBT alone was rounded: the maintainer's 16 V rail regulated at
    15.90 V, now 57.6k / 10.7k → 15.96 V; the best E96 pair for 12 V from 2.5 V is 0.36 % off). A setpoint more
    than 1 % off is flagged; tab 7 shows it. R_D = 0.8 × its headroom limit, E24 down.
 4. Crossover target: the lowest of RHPZ/5, fsw/10 and (optocoupler mode) the optocoupler pole/2. Zero R_COMP·C_COMP on the

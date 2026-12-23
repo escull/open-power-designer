@@ -1,7 +1,7 @@
 # SEPIC: report, bill of materials and LTspice export (slice 6, tab 9)
 
 Code: `opd-app/src/sepic_report.rs` (status, key results, BOM, HTML report, LTspice export), `appendix_sepic.rs` (appendix S1-S8), `opd-core::ltspice_ni` (the SEPIC stage in the shared exporter).
-Built 2026-11-03. State: built and tested, NOT yet reviewed on screen by the owner (no tab 9 screenshot taken).
+Built 2026-11-03. State: built and tested, NOT yet reviewed on screen by the maintainer (no tab 9 screenshot taken).
 
 ## 1. Report and BOM
 

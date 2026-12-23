@@ -2,7 +2,7 @@
 
 Code: `opd-core::sepic_switching` (model), `opd-app/src/sepic_switching_tab.rs` (tab). Built 2026-11-03. Same parts and loss models as the non-isolated family's tab 4
 (`ni_switching::Build`: FET, gate drive, diode data; `switching::gate_times`; `rectifier::diode_loss_at`), driven by the SEPIC's currents (`sepic::Point`).
-Owner scope: FET and diode only, no synchronous rectifier, no gate-drive or snubber extras.
+Maintainer scope: FET and diode only, no synchronous rectifier, no gate-drive or snubber extras.
 
 ## 1. Assumptions (for the manual)
 

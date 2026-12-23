@@ -1,6 +1,6 @@
 # Hard-switched isolated bridges: power stage (slice 5, step 2a)
 
-Code: `opd-core::bridge` (model). Built 2026-11-01. Own model. Owner's choices 2026-11-01: push-pull, half bridge and full bridge;
+Code: `opd-core::bridge` (model). Built 2026-11-01. Own model. Maintainer's choices 2026-11-01: push-pull, half bridge and full bridge;
 centre-tapped, full-bridge rectifier AND current doubler secondaries, with flux balance, half-bridge capacitors, push-pull off-state
 spike and dead time.
 

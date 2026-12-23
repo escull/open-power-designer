@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Design sweeps (owner's review 2026-10-24, R3 "should switching frequency be optimised for efficiency?" and P3
+//! Design sweeps (maintainer's review 2026-10-24, R3 "should switching frequency be optimised for efficiency?" and P3
 //! "it looks like we have duty to spare, how to optimise?"): the whole design redone at each value of one
 //! parameter, the way the app does it (power stage suggestion, transformer turns, gap and wires on the chosen
 //! core, leakage, clamp), then the loss budget and the stresses at Vin min and max, full load. One pass (the

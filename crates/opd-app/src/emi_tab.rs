@@ -95,7 +95,7 @@ impl App {
         let sugg = emi::suggest(&src, &bulk, &self.emi.build, r_in);
         let here = self.emi_sources(vin, load);
 
-        // Schematic of the filter (owner's review E1), collapsible.
+        // Schematic of the filter (maintainer's review E1), collapsible.
         egui::CollapsingHeader::new("Schematic").id_salt("emi-schematic").default_open(true).show(ui, |ui| {
             let b = &self.emi.build;
             let lab = |label: String, info: String| crate::schematic::CapLabel { label, info };

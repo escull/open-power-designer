@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Tab 3 for the forward family (slice 3, step 3; owner's choice 2026-10-25: two sections): the transformer on top
+//! Tab 3 for the forward family (slice 3, step 3; maintainer's choice 2026-10-25: two sections): the transformer on top
 //! (`opd_core::fwd_transformer`: core and material, flux limit from the remanence, turns N1 / N2 / N3, wires, losses,
 //! temperature, Lm from the core), the output inductor below (the buck family's three choices at the secondary side:
 //! `inductor_tab::inductor_body`). Design note `design/forward_transformer.md`.

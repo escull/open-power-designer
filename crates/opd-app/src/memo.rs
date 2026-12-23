@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Results cache for the buck / boost family's tabs 6-8 (owner, 2026-10-25: "add caching for tabs 6-8"). The
+//! Results cache for the buck / boost family's tabs 6-8 (maintainer, 2026-10-25: "add caching for tabs 6-8"). The
 //! checks, suggestions and sweeps were recomputed on every frame (the tab bar and the summary run every tab's
 //! checks; tab 8's filter suggestion re-runs the harmonic spectra up to a hundred times). Each result is kept
 //! with the fingerprint of the design it came from (`App::ni_key`: everything the results depend on except the

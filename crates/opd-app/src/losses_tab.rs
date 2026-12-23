@@ -117,7 +117,7 @@ impl App {
         })
     }
 
-    /// The GUI's refresh (owner's review 2026-10-24: typing or dragging Vin re-solved the losses every frame and the
+    /// The GUI's refresh (maintainer's review 2026-10-24: typing or dragging Vin re-solved the losses every frame and the
     /// UI slowed): while the inputs keep changing, keep the last solution; re-solve once they have been still for
     /// `FEED_SETTLE`. The sliders (one point) still follow at once.
     pub(crate) fn refresh_feedback_settled(&mut self, ctx: &egui::Context) -> bool {
@@ -392,7 +392,7 @@ pub(crate) fn path_editor(ui: &mut egui::Ui, id: &str, p: &mut budget::Path) {
 }
 
 /// Losses by part and efficiency against Vin (at the slider's load) and against load (at the slider's Vin).
-    /// The design redone over a range of switching frequencies or maximum duties (owner's review R3, P3).
+    /// The design redone over a range of switching frequencies or maximum duties (maintainer's review R3, P3).
     fn design_sweep(&mut self, ui: &mut egui::Ui) {
         use opd_core::sweep::{self, Leak, Param};
         egui::CollapsingHeader::new("Design sweep: switching frequency or max duty").id_salt("design-sweep").show(ui, |ui| {

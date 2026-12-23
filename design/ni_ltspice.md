@@ -38,10 +38,10 @@ flyback's output unchanged), app: `ni_report::ni_ltspice_export`, tab 9 button "
 - Unit test: every topology × diode / sync × current / voltage mode × gm / op-amp (32 variants) draws without loose
   wire ends or wrong nets (the flyback's drawing check), and every node a formula or `.ic` names carries a label.
 - With LTspice (ignored test `ltspice_netlists`, OPD_LTSPICE = LTspice.exe): all files netlist.
-- Text (T11, added after the owner's buck run, review U1): `ltspice::text_overlaps` reads a finished .asc and reports
+- Text (T11, added after the maintainer's buck run, review U1): `ltspice::text_overlaps` reads a finished .asc and reports
   text that overlaps other text, and part labels or comments a wire runs through. Test `every_variant_reads_clearly`
   requires none in all 32 variants; `overlaps_in_a_file` (OPD_ASC = a saved .asc) prints them for a real file.
-- Simulations (LTspice 26.0.2, batch, `.meas` added by hand), test fixtures and the owner's buck project:
+- Simulations (LTspice 26.0.2, batch, `.meas` added by hand), test fixtures and the maintainer's buck project:
 
 | Case | Before the step | During the 50 % step | Transient |
 |---|---|---|---|
@@ -49,10 +49,10 @@ flyback's output unchanged), app: `ni_report::ni_ltspice_export`, tab 9 button "
 | boost 12-24 → 48 V 1 A, diode, current mode, gm (fixture) | 47.84 V | 48.16 V | 43.3-50.7 V |
 | boost, sync, voltage mode, op-amp (fixture) | 49.27 V | 48.56 V | 42.7-53.2 V |
 | inverting 10-14 → −15 V 0.7 A, diode, current mode, gm (fixture) | −14.97 V | −15.10 V | −17.2 / −13.8 V |
-| owner's buck (autosave: 36 V, part inductor, tab 7 suggestions, fc 29 kHz) | 11.99 V | 12.01 V | ±15 mV |
-| owner's buck run TC_BUCK1 (36 V, sync rectifier, current mode, gm, fc 19.6 kHz), after T11 / T12 | 11.996 V | 12.004 V | — |
+| maintainer's buck (autosave: 36 V, part inductor, tab 7 suggestions, fc 29 kHz) | 11.99 V | 12.01 V | ±15 mV |
+| maintainer's buck run TC_BUCK1 (36 V, sync rectifier, current mode, gm, fc 19.6 kHz), after T11 / T12 | 11.996 V | 12.004 V | — |
 
-  Owner's buck, open loop at the app's fed-back duty (35.3 %), 6 ms run, last 2 ms: Vout 12.12 V (1 % high: the app
+  Maintainer's buck, open loop at the app's fed-back duty (35.3 %), 6 ms run, last 2 ms: Vout 12.12 V (1 % high: the app
   slightly overestimates the losses); efficiency 94.5 % against tab 6's 94.3 % (Vin 36 V, full load).
 - Found while checking: the fixture's COMP start of 1 V (95 % duty in voltage mode) and a crossover of 20 kHz
   instead of the boost's 1.4 kHz left the loops unsettled; and a voltage-mode boost started with I(L1) = 0 locked
@@ -73,7 +73,7 @@ flyback's output unchanged), app: `ni_report::ni_ltspice_export`, tab 9 button "
 | T8 | Inverting stage: the feedback senses an ideal level shift of the negative output (B_INV). | stated limitation | A real level shifter adds gain and poles (tab 7 C12). |
 | T9 | Load as a resistor at the slider load; the step as a current source. | CONSISTENT | — |
 | T10 | Run lengths: closed loop 3·max(5/fc, 300 periods); open loop up to 1000 periods. Averages over a short window can include the input filter's settling (efficiency from 1 ms runs read up to 108 %): use a longer run and the last few ms for efficiency. | stated | — |
-| T11 | Text placement checked by a model of LTspice's text, not by LTspice: size-2 characters 16 units wide (upper case, digits), 14 (lower case), 11 (narrow punctuation), lines 28 high, fitted to three labels measured on screenshots; label positions from the symbols' .asy defaults or the file's WINDOW lines (offsets and justification turned with the part); a net label beside a lone wire on its far side, above a junction. | GUESS (calibrated on the owner's TC_BUCK1 drawing: it found every clash seen there) | A clash it misses (e.g. a label LTspice places differently) still shows on screen; a reported one may be a near miss. |
+| T11 | Text placement checked by a model of LTspice's text, not by LTspice: size-2 characters 16 units wide (upper case, digits), 14 (lower case), 11 (narrow punctuation), lines 28 high, fitted to three labels measured on screenshots; label positions from the symbols' .asy defaults or the file's WINDOW lines (offsets and justification turned with the part); a net label beside a lone wire on its far side, above a junction. | GUESS (calibrated on the maintainer's TC_BUCK1 drawing: it found every clash seen there) | A clash it misses (e.g. a label LTspice places differently) still shows on screen; a reported one may be a near miss. |
 | T12 | gm amplifier with an output resistance R_EAO = 1 GΩ (COMP to PGND): DC gain g_m·R_EAO = 120 dB at 1 mS, its pole below 0.001 Hz; tab 7 treats the amplifier as ideal. Without it COMP / EAC have no DC path and LTspice warns "Node eac is floating". | stated choice | No effect on the loop above 0.01 Hz; a real amplifier's R_O (MΩ) lowers the DC gain (load regulation). |
 | T13 | gm amplifier: COMP clamped to 0 and to 1.1 × the top of its useful range (the current limit, or the top of the ramp) through a slope of 100 g_m (`.func ea`, `.func cl` on the sheet). Added 2026-11-05: unclamped, a start-up wound COMP to 33 V and held the output off its setpoint for the whole run (`design/hardening.md`). A real part's clamp levels are not modelled. | CONSISTENT | A clamp elsewhere changes how a saturated loop recovers, not the small-signal loop. |
 

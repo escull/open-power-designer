@@ -1,6 +1,6 @@
 # Powder-core inductors (tab 3, "Design on a powder core")
 
-Owner's request 2026-10-24: besides gapped ferrite and ready-made parts, design on powder cores (vendors in order:
+Maintainer's request 2026-10-24: besides gapped ferrite and ready-made parts, design on powder cores (vendors in order:
 Magnetics, then Coilcraft, Würth, Bourns for parts). Code: `opd-core::powder` (model), `opd-core::library`
 (CSV), `opd-db` tables `powder_materials` and `powder_cores` (schema 4), `opd-app` `inductor_powder_tab.rs`
 (tab 3) and the Library window's Powder materials / Toroids tables.

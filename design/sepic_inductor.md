@@ -28,7 +28,7 @@ The inductances are the tab 2 values (used); changing them re-suggests while "fo
 
 ## 3. Not here
 
-Powder cores and off-the-shelf parts for the SEPIC (ferrite only, owner's scope 2026-11-03); interleaved windings; the leakage inductance's own effect on the ripple split (E6 in `sepic_stage.md`).
+Powder cores and off-the-shelf parts for the SEPIC (ferrite only, maintainer's scope 2026-11-03); interleaved windings; the leakage inductance's own effect on the ripple split (E6 in `sepic_stage.md`).
 
 ## 4. Tests
 

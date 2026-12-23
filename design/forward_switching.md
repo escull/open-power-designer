@@ -1,7 +1,7 @@
 # Switching step for the forward family (tab 4, slice 3)
 
 Code: `opd-core::fwd_switching` (model), `opd-app::fwd_switching_tab` (tab). Built 2026-10-25 (slice 3, step 4).
-Owner's choice 2026-10-25: rectifiers diode or synchronous. Power stage: `design/forward_stage.md` (F1-F10); the
+Maintainer's choice 2026-10-25: rectifiers diode or synchronous. Power stage: `design/forward_stage.md` (F1-F10); the
 loss models are the buck family's (`design/ni_switching.md`, S1-S12) and the output rectifiers'
 (`design/flyback_rectifiers.md`), reused unchanged.
 

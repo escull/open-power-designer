@@ -1,6 +1,6 @@
 # Design note: capacitors (tab 5 "Capacitors")
 
-Status: built 2026-10-22, owner to review. Code: `opd-core/src/capacitors.rs`,
+Status: built 2026-10-22, maintainer to review. Code: `opd-core/src/capacitors.rs`,
 `opd-app/src/caps_tab.rs`; the ESR losses go into the tab 6 budget.
 
 ## 1. Modelling choices

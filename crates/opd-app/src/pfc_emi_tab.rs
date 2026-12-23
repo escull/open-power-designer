@@ -95,7 +95,7 @@ impl App {
         })
     }
 
-    /// The filter in use: the owner's, or with the inductors (and no damping) of the suggestion while following; while the
+    /// The filter in use: the maintainer's, or with the inductors (and no damping) of the suggestion while following; while the
     /// current loop follows its suggestion too, the film capacitor is raised to the joint solution (`pfc_joint_c_hf`).
     pub(crate) fn pfc_emi_build(&self) -> Build {
         let mut b = self.pfc_emi.build.clone();

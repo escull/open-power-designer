@@ -26,7 +26,7 @@ pub const TL431_VKA_MIN: f64 = 2.5;
 pub const TL431_VREF: f64 = 2.495;
 pub const EA_VREF: f64 = 2.5;
 
-/// How the regulated (main) output is fed back (owner's review 2026-10-24, item C1).
+/// How the regulated (main) output is fed back (maintainer's review 2026-10-24, item C1).
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mode {
@@ -412,7 +412,7 @@ fn sig2_up(x: f64) -> f64 {
 const R_FBB_RANGE: (f64, f64) = (5e3, 20e3);
 const R_FBB_NOMINAL: f64 = 10e3;
 
-/// Divider (R_FBB, R_FBT), both E96, whose setpoint V_ref·(1 + R_FBT/R_FBB) is closest to `v_out` (owner's design
+/// Divider (R_FBB, R_FBT), both E96, whose setpoint V_ref·(1 + R_FBT/R_FBB) is closest to `v_out` (maintainer's design
 /// run 2026-10-24: R_FBB fixed at 10k and R_FBT rounded alone set 16 V to 15.90 V; E96 steps are about 2.4 %).
 pub fn divider(v_out: f64, v_ref: f64) -> (f64, f64) {
     let ratio = (v_out / v_ref - 1.0).max(0.0);
@@ -705,7 +705,7 @@ mod tests {
         assert!(check(&s, &d, &c, &banks()).is_empty(), "{:?}", check(&s, &d, &c, &banks()));
     }
 
-    /// The E96 pair beats rounding R_FBT alone (owner's 16 V rail: 53.6k / 10k gave 15.90 V).
+    /// The E96 pair beats rounding R_FBT alone (maintainer's 16 V rail: 53.6k / 10k gave 15.90 V).
     #[test]
     fn divider_pair_is_close() {
         for (v, vr) in [(16.0, EA_VREF), (12.0, TL431_VREF), (5.0, TL431_VREF), (24.0, EA_VREF), (3.3, TL431_VREF)] {
@@ -717,7 +717,7 @@ mod tests {
             assert_eq!(e_series(rt, 96, Round::Nearest), rt);
         }
         let (rb, rt) = divider(16.0, EA_VREF);
-        // Owner's rail: 57.6k / 10.7k, 15.958 V (was 53.6k / 10k, 15.90 V).
+        // Maintainer's rail: 57.6k / 10.7k, 15.958 V (was 53.6k / 10k, 15.90 V).
         assert_eq!((rb, rt), (10.7e3, 57.6e3));
     }
 

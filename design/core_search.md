@@ -61,7 +61,7 @@ tiny one) and `smallest_flyback_core_passes` (real library: the default 85-375 V
 3C90 where the tab started on ETD44; the next size down fails).
 - S6 (all families, added 2026-10-31): an "all families" box next to the margin box. Candidates become every
   family's sizes (rings are not in the library list), still ordered by Ve; the tab switches to the family of the
-  core found. Departs from the method's step 1 on purpose, at the owner's request via the box (default off). The
+  core found. Departs from the method's step 1 on purpose, at the maintainer's request via the box (default off). The
   winding model uses only Hw, Lav, Amin, Ve, so every shape gets the same treatment; pot, planar and U shapes
   are only as good as that model (S1: smallest Ve, not height or footprint). Test `all_families_and_margin_search`.
 - S7 (parallel strands, added 2026-10-31): a "strands up to N" box (1 = off, default; not saved) on the flyback

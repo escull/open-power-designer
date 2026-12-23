@@ -267,7 +267,7 @@ mod tests {
     }
 
     /// A ceramic on the X7R curve keeps less capacitance at its DC voltage, so the input ripple grows by about that
-    /// factor; with the choice Off nothing changes (owner 2026-11-14).
+    /// factor; with the choice Off nothing changes (maintainer 2026-11-14).
     #[test]
     fn dc_bias_raises_the_ripple() {
         use crate::capacitors::Bias;
